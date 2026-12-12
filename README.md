@@ -37,14 +37,14 @@ bun test
 ## Host your own
 
 <details>
-<summary>Deploy to Cloudflare Pages (free)</summary>
+<summary>Deploy to Cloudflare Workers (free)</summary>
 
 1. Fork this repository.
-2. In Cloudflare, go to **Workers & Pages > Create application**, continue to Pages, and import your fork.
-3. Leave **Build command** empty and set **Build output directory** to `public`.
-4. Add a `GITHUB_TOKEN` variable: a [GitHub token](https://github.com/settings/personal-access-tokens/new) with no extra
-   permissions. It's optional, but without it followers, stars and repositories can go missing when the site is busy.
-5. Select **Save and Deploy**.
+2. In Cloudflare, go to **Workers & Pages > Create application**, connect GitHub, and choose your fork.
+3. Name it `git-yard`, keep the other settings as they are, and deploy.
+4. In the new Worker, go to **Settings > Variables and Secrets** and add a secret called `GITHUB_TOKEN`: a
+   [GitHub token](https://github.com/settings/personal-access-tokens/new) with no extra permissions. It's optional, but
+   without it followers, stars and repositories can go missing when the site is busy.
 
 </details>
 
@@ -98,7 +98,7 @@ Private contributions count if you show them on your GitHub profile. The card ca
 | --- | --- |
 | `public/` | The editor. `card.js` draws the card for both the editor and the embed |
 | `src/` | Reads GitHub and GitLab, and answers card requests |
-| `functions/` | Connects `src/` to Cloudflare Pages |
+| `wrangler.jsonc` | Cloudflare settings |
 | `dev.js` | The local server |
 
 ## Contributing

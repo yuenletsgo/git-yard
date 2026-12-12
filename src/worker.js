@@ -3,20 +3,8 @@
 import { load, NotFound } from "./sources.js";
 import { parseOptions, renderPage, USERNAME } from "../public/card.js";
 
-/** Keeps each profile for an hour, so a popular card doesn't ask GitHub on every view. */
-async function cached(source, user, year, env, ctx) {
-  // Only exists on Cloudflare.
-  const store = globalThis.caches?.default;
-  const key = `https://git-yard.cache/${source}/${user.toLowerCase()}/${year ?? "last"}`;
-  const hit = await store?.match(key);
-  if (hit) return hit.json();
-  const data = await load(source, user, year, env);
-  if (store && !data.partial) ctx.waitUntil(store.put(key, Response.json(data, { headers: { "Cache-Control": "max-age=3600" } })));
-  return data;
-}
-
 export default {
-  async fetch(req, env, ctx) {
+  async fetch(req, env) {
     const url = new URL(req.url);
     const [, kind, source, user] = url.pathname.match(/^\/(api|embed)\/(github|gitlab)\/([^/]+)\/?$/) ?? [];
     if (!kind) return new Response("Not found", { status: 404 });
@@ -26,7 +14,7 @@ export default {
     let data = null, error = null, status = 200;
     try {
       if (!USERNAME[source].test(user)) throw new NotFound("That isn't a valid username");
-      data = await cached(source, user, year, env, ctx);
+      data = await load(source, user, year, env);
     } catch (e) {
       if (!(e instanceof NotFound)) console.error(e);
       [status, error] = e instanceof NotFound ? [404, e.message] : [502, "Couldn't load this profile. Try again in a minute."];

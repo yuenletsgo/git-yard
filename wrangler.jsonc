@@ -1,0 +1,8 @@
+{
+  "name": "git-yard",
+  "main": "src/worker.js",
+  "compatibility_date": "2026-12-01",
+  "assets": { "directory": "public" },
+  // Reuses responses for as long as their Cache-Control header says, so a popular card doesn't ask GitHub on every view.
+  "cache": { "enabled": true }
+}
