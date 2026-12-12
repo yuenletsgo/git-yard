@@ -2,7 +2,7 @@
 
 Turn a GitHub or GitLab contribution graph into a card you can embed on any site.
 
-**[Open Git Yard](https://git-yard.yuendev-s.workers.dev/)**
+[🌾 Open Git Yard ⤴](https://git-yard.yuendev-s.workers.dev?ref=github)
 
 ![The Git Yard editor, with a contribution card in the preview and its settings on the right](docs/preview.png)
 
@@ -10,13 +10,13 @@ Turn a GitHub or GitLab contribution graph into a card you can embed on any site
 - Pick a palette or any color, plus the font, sizes and corners
 - Light, dark, or matching each visitor's device
 - Stays up to date: numbers are looked up when someone views a card, then reused for an hour
-- No sign-in, no tracking, no dependencies
+- No sign-in, no dependencies, and no tracking in the cards (only the editor page uses Google Analytics)
 
 ![The same editor in dark mode with a wider, blue card](docs/preview-dark.png)
 
 ## Use it
 
-1. Open [Git Yard](https://git-yard.yuendev-s.workers.dev/) and enter a handle, or paste a profile link.
+1. Open [Git Yard](https://git-yard.yuendev-s.workers.dev?ref=github) and enter a handle, or paste a profile link.
 2. Style the card.
 3. Select **Copy embed** and paste the code into your site.
 
@@ -44,7 +44,8 @@ bun test
 1. Fork this repository.
 2. In Cloudflare, go to **Workers & Pages > Create application**, connect GitHub, and choose your fork.
 3. Name it `git-yard`, keep the other settings as they are, and deploy.
-   Then replace `git-yard.yuendev-s.workers.dev` in `public/` with your own address.
+   Then replace `git-yard.yuendev-s.workers.dev` in `public/` with your own address,
+   and the Google Analytics ID in `public/index.html` with yours (or remove that script).
 4. In the new Worker, go to **Settings > Variables and Secrets** and add a secret called `GITHUB_TOKEN`: a
    [GitHub token](https://github.com/settings/personal-access-tokens/new) with no extra permissions. It's optional, but
    without it followers, stars and repositories can go missing when the site is busy.

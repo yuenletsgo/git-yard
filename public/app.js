@@ -26,6 +26,10 @@ let shown = false;
 let loaded = options.period; // the period `data` belongs to
 let latest = 0; // the newest request; answers to older ones are ignored
 
+// Analytics counts every history.replaceState() as a page view, so a slider would add dozens. The prototype's isn't watched.
+const setUrl = (method, url) => History.prototype[method].call(history, null, "", url);
+const track = (event) => window.gtag?.("event", event, { platform: data.source });
+
 // A shadow root keeps the page's styles and the card's apart.
 const shadow = $("preview").attachShadow({ mode: "open" });
 shadow.innerHTML = `<div class="card"></div>`;
@@ -77,7 +81,7 @@ function draw() {
   $("whoUser").textContent = user;
   if (!data) return;
   const settings = [toQuery(options).slice(1), frame !== "448" && `frame=${frame}`].filter(Boolean).join("&");
-  history.replaceState(null, "", `?user=${data.source}/${data.user}${settings && `&${settings}`}`);
+  setUrl("replaceState", `?user=${data.source}/${data.user}${settings && `&${settings}`}`);
   $("preview").style.width = frame ? `${frame}px` : "100%";
   card.innerHTML = renderCard(data, options);
   writeCode();
@@ -145,8 +149,10 @@ async function load() {
     }
     return draw();
   }
-  if (started) history.pushState(null, "", location.href); // lets Back return to the start screen
+  if (started) setUrl("pushState", location.href); // lets Back return to the start screen
+  const isNew = data?.source !== answer.source || data.user !== answer.user;
   data = answer;
+  if (isNew) track("open_card");
   user = data.user;
   shown = true;
   $("message").textContent = "";
@@ -188,7 +194,7 @@ $("home").addEventListener("click", (e) => {
   if (e.metaKey || e.ctrlKey || e.shiftKey) return;
   e.preventDefault();
   latest++;
-  if (!document.documentElement.classList.contains("empty")) history.pushState(null, "", "/");
+  if (!document.documentElement.classList.contains("empty")) setUrl("pushState", "/");
   data = null;
   shown = false;
   $("handle").value = "";
@@ -261,6 +267,7 @@ for (const button of COPIES) {
       copied = document.execCommand("copy");
       if (copied) getSelection().removeAllRanges();
     }
+    if (copied) track(button.dataset.copy === "code" ? "copy_embed" : "copy_link");
     label.textContent = copied ? "Copied!" : "Press ⌘/Ctrl+C";
     icon.setAttribute("href", copied ? "#check" : "#copy");
     button.classList.add("copied");

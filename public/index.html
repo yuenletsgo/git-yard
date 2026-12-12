@@ -11,7 +11,7 @@
 <meta property="og:url" content="https://git-yard.yuendev-s.workers.dev/">
 <meta property="og:title" content="Git Yard | Embed your GitHub contribution graph on any site">
 <meta property="og:description" content="Turn your GitHub or GitLab contribution graph into a free card for any website. Choose the stats, colors and size, then copy the embed code.">
-<meta property="og:image" content="https://git-yard.yuendev-s.workers.dev/thumbnail.png?v=3">
+<meta property="og:image" content="https://git-yard.yuendev-s.workers.dev/thumbnail.png?v=4">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="A Git Yard card with a profile, its stats and a green contribution graph">
@@ -49,6 +49,18 @@
   try { theme = localStorage.theme || theme } catch {}
   setTheme(theme);
   dark.addEventListener("change", () => setTheme(document.documentElement.style.colorScheme));
+</script>
+<script>
+  // Google Analytics, on the live site only. It gets the address without the profile being viewed.
+  if (location.hostname === "git-yard.yuendev-s.workers.dev") {
+    window.dataLayer = window.dataLayer || [];
+    window.gtag = function () { dataLayer.push(arguments) };
+    const ref = new URLSearchParams(location.search).get("ref");
+    gtag("set", { page_location: location.origin + "/" });
+    if (ref) gtag("set", { campaign_source: ref, campaign_medium: "referral" }); // ?ref=github
+    gtag("js", new Date());
+    document.head.append(Object.assign(document.createElement("script"), { src: "https://www.googletagmanager.com/gtm.js?id=GTM-T4PWKDN7" }));
+  }
 </script>
 <script type="module" src="/app.js"></script>
 </head>
