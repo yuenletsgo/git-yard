@@ -197,7 +197,7 @@ input[type=color]::-moz-color-swatch { border: 0; }
 
 /* Cookie banner. The link keeps still while the picture inside it moves, so hovering never flickers. */
 .cookies {
-  position: fixed; z-index: 30; left: 36px; bottom: 32px; width: 440px; max-width: calc(100% - 24px); padding: 12px 14px 12px 114px; display: flex; align-items: center; gap: 16px;
+  position: fixed; z-index: 30; left: 36px; bottom: 32px; width: 476px; max-width: calc(100% - 24px); padding: 12px 14px 12px 114px; display: flex; align-items: center; gap: 16px;
   border: 1px solid var(--line); border-radius: 13px; background: var(--panel); box-shadow: 0 4px 16px var(--shadow); font-size: 12px; line-height: 1.4;
   animation: cookies .5s ease-out .8s backwards;
 }
