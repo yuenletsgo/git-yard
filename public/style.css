@@ -197,7 +197,7 @@ input[type=color]::-moz-color-swatch { border: 0; }
 
 /* Cookie banner. The link keeps still while the picture inside it moves, so hovering never flickers. */
 .cookies {
-  position: fixed; z-index: 30; left: 36px; bottom: 32px; width: 440px; max-width: calc(100% - 24px); padding: 12px 14px 12px 108px; display: flex; align-items: center; gap: 16px;
+  position: fixed; z-index: 30; left: 36px; bottom: 32px; width: 450px; max-width: calc(100% - 24px); padding: 12px 14px 12px 118px; display: flex; align-items: center; gap: 16px;
   border: 1px solid var(--line); border-radius: 13px; background: var(--panel); box-shadow: 0 4px 16px var(--shadow); font-size: 12px; line-height: 1.4;
   animation: cookies .5s ease-out .8s backwards;
 }
@@ -206,21 +206,25 @@ input[type=color]::-moz-color-swatch { border: 0; }
 .cookies p { color: var(--muted); }
 .cookies p b { display: block; margin-bottom: 1px; color: var(--text); font-size: 13px; font-weight: 600; }
 .cookies button { height: 32px; padding: 0 14px; border-radius: 6px; font-weight: 600; }
-.cat { position: absolute; inset: 0 auto 0 8px; width: 80px; border-radius: 10px; }
+.cat { position: absolute; inset: 0 auto 0 17px; width: 80px; border-radius: 10px; }
 .cat img {
   position: absolute; left: 0; bottom: 8px; box-sizing: content-box; border: 4px solid #ffffff66; border-radius: 10px;
   transform: rotate(-12.5deg); transform-origin: 50% 90%; transition: transform .45s cubic-bezier(.34, 1.7, .64, 1);
 }
 .cat:is(:hover, :focus-visible, .hi) img { transform: translateY(-8px) rotate(-5deg) scale(1.2); }
 .bubble {
-  position: absolute; left: calc(100% + 22px); bottom: calc(100% + 8px); width: 236px; padding: 9px 12px; border-radius: 12px; background: var(--text); color: var(--panel);
+  isolation: isolate; position: absolute; left: calc(100% + 22px); bottom: calc(100% + 8px); width: 226px; padding: 10px 14px 11px; border-radius: 17px; background: var(--text); color: var(--panel);
   opacity: 0; transform: translateX(-10px) scale(.8); transform-origin: 0 80%; transition: opacity .15s, transform .35s cubic-bezier(.34, 1.6, .64, 1); pointer-events: none;
 }
 .bubble :is(b, u) { display: block; }
-.bubble u { margin-top: 3px; text-underline-offset: 2px; }
-.bubble::after { content: ""; position: absolute; left: -4px; bottom: 12px; width: 12px; height: 12px; border-radius: 3px; background: inherit; transform: rotate(45deg); }
-.cat:is(:hover, :focus-visible, .hi) .bubble { opacity: 1; transform: none; }
-.cat.hi .bubble { pointer-events: auto; }
+.bubble u { margin-top: 4px; text-underline-offset: 2px; }
+/* Fills the gap to the picture, so the mouse can move onto the bubble, which is part of the link. */
+.bubble::before { content: ""; position: absolute; inset: 0 100% -30px -30px; }
+.bubble::after {
+  --tail: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 20'%3E%3Cpath d='M9 0c0 8-3 14-8 16.8-1 .6-.8 1.8.4 2C10 20.600 19 19.500 26 15V0Z'/%3E%3C/svg%3E");
+  content: ""; position: absolute; z-index: -1; left: -9px; bottom: 0; width: 26px; height: 20px; background: inherit; -webkit-mask: var(--tail); mask: var(--tail);
+}
+.cat:is(:hover, :focus-visible, .hi) .bubble { opacity: 1; transform: none; pointer-events: auto; }
 
 @media (max-width: 900px) {
   .workspace { grid-template-columns: minmax(0, 1fr); }
@@ -229,7 +233,7 @@ input[type=color]::-moz-color-swatch { border: 0; }
 /* Text fields are 16px because iPhones zoom in on anything smaller. */
 @media (max-width: 560px) {
   .topbar { padding: 0 16px; }
-  .cookies { left: 12px; bottom: 12px; padding: 12px 14px 12px 112px; flex-direction: column; align-items: start; gap: 8px; }
+  .cookies { left: 12px; bottom: 12px; padding: 12px 14px 12px 118px; flex-direction: column; align-items: start; gap: 8px; }
   :root { --top: 28px; }
   main { padding: var(--top) 12px 32px; }
   .topbar { grid-template-columns: auto minmax(0, 1fr) auto; gap: 12px; }
