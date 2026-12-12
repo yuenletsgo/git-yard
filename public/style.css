@@ -207,11 +207,13 @@ input[type=color]::-moz-color-swatch { border: 0; }
 .cookies p b { display: block; margin-bottom: 1px; color: var(--text); font-size: 13px; font-weight: 600; }
 .cookies button { height: 32px; padding: 0 14px; border-radius: 6px; font-weight: 600; }
 .cat { position: absolute; inset: 0 auto 0 17px; width: 80px; border-radius: 10px; }
-.cat img {
-  position: absolute; left: 0; bottom: 16px; box-sizing: content-box; border: 4px solid #ffffff66; border-radius: 10px;
+/* His picture is a strip of 22 frames, played forward and back. Keep the width a multiple of 9 so each frame lands on whole pixels. */
+.cat i {
+  position: absolute; left: 0; bottom: 16px; width: 72px; aspect-ratio: 9 / 11; box-sizing: content-box; background: url(/kartoffel.webp) 0 0 / 100% 2200% padding-box; animation: knead .88s steps(22, jump-none) infinite alternate; border: 4px solid #ffffff66; border-radius: 10px;
   transform: rotate(-12.5deg); transform-origin: 50% 50%; transition: transform .45s cubic-bezier(.34, 1.7, .64, 1);
 }
-.cat:is(:hover, :focus-visible, .hi) img { transform: translateY(-8px) rotate(-5deg) scale(1.2); }
+@keyframes knead { to { background-position: 0 100%; } }
+.cat:is(:hover, :focus-visible, .hi) i { transform: translateY(-8px) rotate(-5deg) scale(1.2); }
 .bubble {
   isolation: isolate; position: absolute; left: calc(100% + 22px); bottom: calc(100% + 8px); width: 226px; padding: 10px 14px 11px; border-radius: 17px; background: var(--text); color: var(--panel);
   opacity: 0; transform: translateX(-10px) scale(.8); transform-origin: 0 80%; transition: opacity .15s, transform .35s cubic-bezier(.34, 1.6, .64, 1); pointer-events: none;
@@ -233,12 +235,12 @@ input[type=color]::-moz-color-swatch { border: 0; }
 /* Text fields are 16px because iPhones zoom in on anything smaller. */
 @media (max-width: 560px) {
   .topbar { padding: 0 16px; }
-  .cookies { --cat: min(88px, 22vw); left: 12px; right: 12px; bottom: 14px; width: auto; max-width: 450px; margin: 0 auto; padding: 12px 12px 12px calc(var(--cat) + 35px); gap: 10px; }
+  .cookies { --cat: 90px; left: 12px; right: 12px; bottom: 14px; width: auto; max-width: 450px; margin: 0 auto; padding: 12px 12px 12px calc(var(--cat) + 35px); gap: 10px; }
   .cookies button { height: 36px; padding: 0 12px; }
   .cookies p b { font-size: 12.5px; }
   .cookies p span { display: none; }
   .cat { left: 18px; width: calc(var(--cat) + 8px); }
-  .cat img { width: var(--cat); height: auto; transform-origin: 50% 90%; }
+  .cat i { width: var(--cat); transform-origin: 50% 90%; }
   :root { --top: 28px; }
   main { padding: var(--top) 12px 32px; }
   .topbar { grid-template-columns: auto minmax(0, 1fr) auto; gap: 12px; }

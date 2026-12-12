@@ -283,6 +283,11 @@ $("cookiesOk").addEventListener("click", () => {
   $("cookies").hidden = true;
   try { localStorage.cookies = "ok"; } catch {}
 });
+// Kartoffel kneads twice as fast while he's lifted, however that came about (mouse, keyboard or tap).
+$("cat").addEventListener("transitionrun", () => {
+  const rate = $("cat").matches(":hover, :focus-visible, .hi") ? 2 : 1;
+  for (const a of $("cat").firstElementChild.getAnimations()) if (a.animationName === "knead") a.updatePlaybackRate(rate);
+});
 // Touch screens can't hover: the first tap shows the bubble, the next one opens the link.
 $("cat").addEventListener("click", (e) => {
   if (matchMedia("(hover: hover)").matches || $("cat").classList.contains("hi")) return;
