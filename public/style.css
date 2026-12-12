@@ -197,7 +197,7 @@ input[type=color]::-moz-color-swatch { border: 0; }
 
 /* Cookie banner. The link keeps still while the picture inside it moves, so hovering never flickers. */
 .cookies {
-  position: fixed; z-index: 30; left: 36px; bottom: 32px; width: 450px; max-width: calc(100% - 24px); padding: 12px 14px 12px 118px; display: flex; align-items: center; gap: 16px;
+  position: fixed; z-index: 30; left: 36px; bottom: 32px; width: 440px; max-width: calc(100% - 24px); padding: 12px 14px 12px 114px; display: flex; align-items: center; gap: 16px;
   border: 1px solid var(--line); border-radius: 13px; background: var(--panel); box-shadow: 0 4px 16px var(--shadow); font-size: 12px; line-height: 1.4;
   animation: cookies .5s ease-out .8s backwards;
 }
@@ -208,8 +208,8 @@ input[type=color]::-moz-color-swatch { border: 0; }
 .cookies button { height: 32px; padding: 0 14px; border-radius: 6px; font-weight: 600; }
 .cat { position: absolute; inset: 0 auto 0 17px; width: 80px; border-radius: 10px; }
 .cat img {
-  position: absolute; left: 0; bottom: 8px; box-sizing: content-box; border: 4px solid #ffffff66; border-radius: 10px;
-  transform: rotate(-12.5deg); transform-origin: 50% 90%; transition: transform .45s cubic-bezier(.34, 1.7, .64, 1);
+  position: absolute; left: 0; bottom: 16px; box-sizing: content-box; border: 4px solid #ffffff66; border-radius: 10px;
+  transform: rotate(-12.5deg); transform-origin: 50% 50%; transition: transform .45s cubic-bezier(.34, 1.7, .64, 1);
 }
 .cat:is(:hover, :focus-visible, .hi) img { transform: translateY(-8px) rotate(-5deg) scale(1.2); }
 .bubble {
@@ -237,7 +237,7 @@ input[type=color]::-moz-color-swatch { border: 0; }
   .cookies button { height: 36px; padding: 0 12px; }
   .cookies p b { font-size: 12.5px; }
   .cat { left: 18px; width: calc(var(--cat) + 8px); }
-  .cat img { bottom: 16px; width: var(--cat); height: auto; }
+  .cat img { width: var(--cat); height: auto; transform-origin: 50% 90%; }
   :root { --top: 28px; }
   main { padding: var(--top) 12px 32px; }
   .topbar { grid-template-columns: auto minmax(0, 1fr) auto; gap: 12px; }
