@@ -32,11 +32,10 @@ test("GitLab's calendar is filled to 365 days", () => {
 });
 
 test("options survive the round trip, and bad ones become defaults", () => {
-  const q = "?show=name,calendar&period=2024&theme=dark&color=ff0088&font=mono&start=mon&size=14&gap=1";
+  const q = "?show=name,calendar&period=2024&theme=dark&color=ff0088&font=mono&start=mon&size=1.5&radius=5";
   expect(toQuery(options(q))).toBe(q);
   expect(toQuery(options("color=red;}&theme=x&size=abc&period=1&font=x&show="))).toBe("?show=");
-  expect(toQuery(options("width=fill"))).toBe("?width=fill");
-  expect(options("size=9999").size).toBe(14);
+  expect(options("size=9999").size).toBe(3);
 });
 
 test("a bare name belongs to the chosen site, a link to its own", () => {

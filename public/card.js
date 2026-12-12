@@ -30,21 +30,19 @@ export const PARTS = [
   ["streak", "Best streak", true],
   ["calendar", "Calendar", true],
   ["months", "Months", true],
-  ["weekdays", "Weekdays", true],
+  ["weekdays", "Weekdays", false],
   ["total", "Total", true],
   ["legend", "Legend", true],
   ["animate", "Animate", true],
   ["background", "Background", true],
 ];
 
-/** Number options: [key, label, default, min, max]. */
+/** Number options: [key, label, default, min, max, step]. */
 export const SIZES = [
-  ["width", "Width", 448, 448, 760], // 448 = two columns on Looop; 760 = a whole year at the default square size
-  ["size", "Square size", 10, 6, 14],
-  ["gap", "Gap", 3, 1, 7],
-  ["radius", "Square radius", 2, 0, 7],
-  ["card", "Card radius", 12, 0, 24],
-  ["text", "Text size", 12, 9, 16],
+  ["size", "Square size", 1, 1, 3, 0.1], // 1 = every week fits the card; bigger ones scroll sideways
+  ["radius", "Square radius", 2, 0, 5, 1], // tenths of a square: 5 = a circle
+  ["card", "Card radius", 12, 0, 24, 1],
+  ["text", "Text size", 12, 9, 16, 1],
 ];
 
 const defaultShow = PARTS.filter((p) => p[2]).map((p) => p[0]);
@@ -53,7 +51,6 @@ const defaultShow = PARTS.filter((p) => p[2]).map((p) => p[0]);
 export function parseOptions(params) {
   const period = params.get("period") ?? "";
   const options = {
-    fill: params.get("width") === "fill", // as wide as the space it's given, instead of stopping at `width`
     show: new Set(params.has("show") ? params.get("show").split(",").filter((k) => PARTS.some((p) => p[0] === k)) : defaultShow),
     // "12m", "6m", "year" (this one so far), or a past year such as "2024"
     period: /^(6m|year)$/.test(period) || (/^20\d\d$/.test(period) && period >= 2005 && period <= new Date().getUTCFullYear()) ? period : "12m",
@@ -79,8 +76,7 @@ export function toQuery(options) {
   if (options.color !== COLOR) q.push(`color=${options.color.slice(1)}`);
   if (options.font !== "default") q.push(`font=${options.font}`);
   if (options.start !== "sun") q.push(`start=${options.start}`);
-  if (options.fill) q.push("width=fill");
-  for (const [key, , def] of SIZES) if (options[key] !== def && !(key === "width" && options.fill)) q.push(`${key}=${options[key]}`);
+  for (const [key, , def] of SIZES) if (options[key] !== def) q.push(`${key}=${options[key]}`);
   return q.length ? `?${q.join("&")}` : "";
 }
 
@@ -136,10 +132,11 @@ function calendar(days, options) {
       )
       .join("")}</div>`;
 
-  const weekdays = Array.from({ length: 7 }, (_, r) => ["", "Mon", "", "Wed", "", "Fri", ""][(r + first) % 7]);
+  const weekdays = Array.from({ length: 7 }, (_, r) => ["", "M", "", "W", "", "F", ""][(r + first) % 7]);
+  // Newest week first, laid out right to left, so a calendar that scrolls starts at the newest.
   return `<div class="calendar${show.has("animate") ? " animated" : ""}" style="--weeks:${weeks.length}">${
-    show.has("weekdays") ? `<div class="weekdays">${show.has("months") ? `<span class="month"></span>` : ""}${weekdays.map((d) => `<span${d === "Wed" ? ` class="extra"` : ""}>${d}</span>`).join("")}</div>` : ""
-  }<div class="weeks" role="img" aria-label="Contribution calendar">${weeks.map(column).join("")}</div></div>`;
+    show.has("weekdays") ? `<div class="weekdays">${show.has("months") ? `<span class="month"></span>` : ""}${weekdays.map((d) => `<span>${d}</span>`).join("")}</div>` : ""
+  }<div class="weeks" role="img" aria-label="Contribution calendar">${weeks.map(column).reverse().join("")}</div></div>`;
 }
 
 function body(data, days, options) {
@@ -183,14 +180,14 @@ function body(data, days, options) {
 
 /** The card's HTML with its own styles. `error` replaces the content with a message. */
 export function renderCard(data, options, error) {
-  const { show, size, gap } = options;
+  const { show, size } = options;
   const days = error ? [] : daysIn(data.days, options.period);
   return `<style>
 .card, .card * { box-sizing: border-box; margin: 0; }
 .card {
   --text: light-dark(#1f2328, #f0f3f6); --muted: light-dark(#59636e, #c0c6cd); --empty: light-dark(#ebedf0, #30363d);
   --accent: ${options.color}; --size: ${options.text}px; 
-  color-scheme: ${options.theme === "auto" ? "light dark" : options.theme}; container-type: inline-size; width: 100%; max-width: ${options.fill ? "none" : `${options.width}px`}; padding: 16px;
+  color-scheme: ${options.theme === "auto" ? "light dark" : options.theme}; container-type: inline-size; width: 100%; padding: 16px;
   border: 1px solid light-dark(#d0d7de, #444c56); border-radius: ${options.card}px; color: var(--text);
   ${show.has("background") ? "background: light-dark(#ffffff, #22272e);" : ""}
   font: var(--size)/1.5 ${FONTS.find((f) => f[0] === options.font)[2]}; letter-spacing: ${options.font === "mono" ? "-.03em" : "-.015em"}; overflow-wrap: anywhere; text-align: left;
@@ -214,21 +211,21 @@ export function renderCard(data, options, error) {
 .card .stats b, .card footer b { font-size: 1.2em; line-height: 1.2; letter-spacing: -.02em; }
 .card i { display: block; width: var(--cell); height: var(--cell); border-radius: var(--round); background: var(--empty); flex: none; }
 ${[1, 2, 3, 4].map((l) => `.card i[data-l="${l}"] { background: color-mix(in srgb, var(--accent) ${44 + l * 14}%, white); }`).join("\n")}
-/* Every week always fits: --pitch is one square plus its gap, at most the chosen size, less when the card is too narrow. */
+/* --pitch is one square plus its gap: the width shared out between the weeks, times the chosen size. Square and gap keep their ratio. */
 .card .calendar {
-  --side: ${show.has("weekdays") ? "calc(var(--size) * 1.95 + 8px)" : "0px"};
-  --pitch: min(${size + gap}px, (100cqi - var(--side)) / var(--weeks));
-  --cell: calc(var(--pitch) * ${size / (size + gap)}); --gap: calc(var(--pitch) * ${gap / (size + gap)}); --round: calc(var(--pitch) * ${options.radius / (size + gap)});
-  --month: calc(var(--size) * .9 + 6px); display: flex; gap: 8px; margin-top: 14px; font-size: .78em; font-weight: 500; line-height: 1.3; }
+  --side: ${show.has("weekdays") ? "calc(var(--size) * .78 + 6px)" : "0px"};
+  --pitch: calc(min(24px, (100cqi - var(--side)) / var(--weeks)) * ${size});
+  --cell: calc(var(--pitch) * .77); --gap: calc(var(--pitch) * .23); --round: calc(var(--cell) * ${options.radius / 10});
+  --month: calc(var(--size) * .9 + 6px); display: flex; gap: 6px; margin-top: 14px; font-size: .78em; font-weight: 500; line-height: 1.3; }
 .card .weekdays, .card .week { display: flex; flex-direction: column; gap: var(--gap); flex: none; }
-.card .weekdays { width: 2.5em; }
-.card .weekdays span:not(.month) { height: var(--cell); display: flex; align-items: center; white-space: nowrap; }
+.card .weekdays { width: 1em; }
+.card .weekdays span:not(.month) { height: var(--cell); display: flex; align-items: center; }
 .card .month { height: calc(var(--month) - var(--gap)); white-space: nowrap; width: 0; }
 .card .weeks {
-  flex: 1; min-width: 0; max-width: calc(var(--weeks) * max(16px, var(--pitch) + var(--gap))); display: flex; justify-content: space-between;
-  height: calc(7 * var(--cell) + 6 * var(--gap)${show.has("months") ? " + var(--month)" : ""});
+  flex: 1; min-width: 0; max-width: calc(var(--weeks) * var(--pitch) - var(--gap)); display: flex; flex-direction: row-reverse; gap: var(--gap);
+  height: calc(7 * var(--cell) + 6 * var(--gap)${show.has("months") ? " + var(--month)" : ""}); ${size > 1 ? "overflow: auto hidden; scrollbar-width: none;" : ""}
 }
-@container (max-width: ${options.text * 30}px) { .card .extra { visibility: hidden; } } /* no room for every name */
+@container (max-width: ${Math.round((options.text * 30) / size)}px) { .card .extra { visibility: hidden; } } /* no room for every month's name */
 .card .week { width: var(--cell); }
 .card footer { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 1.2em; margin-top: 10px; }
 .card .legend { --cell: 9px; display: flex; align-items: center; gap: 3px; margin-left: auto; font-size: .85em; }
