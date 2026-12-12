@@ -233,7 +233,11 @@ input[type=color]::-moz-color-swatch { border: 0; }
 /* Text fields are 16px because iPhones zoom in on anything smaller. */
 @media (max-width: 560px) {
   .topbar { padding: 0 16px; }
-  .cookies { left: 12px; bottom: 12px; padding: 12px 14px 12px 118px; flex-direction: column; align-items: start; gap: 8px; }
+  .cookies { --cat: min(88px, 22vw); left: 12px; right: 12px; bottom: 14px; width: auto; max-width: 450px; margin: 0 auto; padding: 12px 12px 12px calc(var(--cat) + 35px); gap: 10px; }
+  .cookies button { height: 36px; padding: 0 12px; }
+  .cookies p b { font-size: 12.5px; }
+  .cat { left: 18px; width: calc(var(--cat) + 8px); }
+  .cat img { bottom: 16px; width: var(--cat); height: auto; }
   :root { --top: 28px; }
   main { padding: var(--top) 12px 32px; }
   .topbar { grid-template-columns: auto minmax(0, 1fr) auto; gap: 12px; }
