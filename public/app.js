@@ -47,6 +47,8 @@ function draw() {
     form.elements[key].value = options[key];
     form.elements[key].nextElementSibling.value = `${options[key]}px`;
   }
+  press("fill", (v) => options.fill === !!v);
+  form.elements.width.disabled = options.fill;
   $("hex").value = options.color;
   const [r, g, b] = [1, 3, 5].map((i) => parseInt(options.color.slice(i, i + 2), 16));
   document.documentElement.style.setProperty("--user-color", options.color);
@@ -177,6 +179,10 @@ $("parts").addEventListener("click", (e) => {
   if (!button) return;
   options.show[options.show.has(button.value) ? "delete" : "add"](button.value);
   draw();
+});
+$("fill").addEventListener("click", (e) => {
+  const button = e.target.closest("button");
+  if (button) { options.fill = !!button.value; draw(); }
 });
 $("reset").addEventListener("click", () => {
   const hadYear = Number(options.period);

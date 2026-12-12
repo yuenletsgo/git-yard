@@ -4,7 +4,7 @@ Type a GitHub or GitLab handle, style the card, and embed your contributions on 
 
 ```html
 <iframe src="https://YOUR-DOMAIN/embed/github/torvalds" title="torvalds's contributions"
-  width="100%" height="257" style="border:0;color-scheme:light" loading="lazy"></iframe>
+  width="100%" height="215" style="border:0;color-scheme:light" loading="lazy"></iframe>
 ```
 
 ## Run it
@@ -28,11 +28,11 @@ bun test
 | `color` | Six-digit hex without `#` |
 | `start` | `mon`. Default: Sunday |
 | `font` | `sans`, `serif` or `mono`. Default: the device's own |
-| `width` | Widest the card gets, 448 to 760 pixels. Default: 448 |
-| `size` `gap` `radius` | Squares: size, space between and corner radius, in pixels |
+| `width` | Widest the card gets, 448 to 760 pixels, or `fill` for as wide as the iframe. Default: 448 |
+| `size` `gap` `radius` | Squares: size, space between and corner radius, in pixels. They shrink together when the card is too narrow for every week |
 | `card` `text` | Card corner radius and text size, in pixels |
 
-A card too narrow for every week scrolls sideways, starting at the newest. Pages that support
+The calendar always fits: squares shrink when the card is narrow. Pages that support
 [iframe-resizer](https://github.com/davidjbradshaw/iframe-resizer) get the card's exact height automatically.
 
 ## What each site gives

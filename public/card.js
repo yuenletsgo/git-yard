@@ -39,7 +39,7 @@ export const PARTS = [
 
 /** Number options: [key, label, default, min, max]. */
 export const SIZES = [
-  ["width", "Card width", 448, 448, 760], // 448 = two columns on Looop; 760 = a whole year without scrolling
+  ["width", "Width", 448, 448, 760], // 448 = two columns on Looop; 760 = a whole year at the default square size
   ["size", "Square size", 10, 6, 14],
   ["gap", "Gap", 3, 1, 7],
   ["radius", "Square radius", 2, 0, 7],
@@ -53,6 +53,7 @@ const defaultShow = PARTS.filter((p) => p[2]).map((p) => p[0]);
 export function parseOptions(params) {
   const period = params.get("period") ?? "";
   const options = {
+    fill: params.get("width") === "fill", // as wide as the space it's given, instead of stopping at `width`
     show: new Set(params.has("show") ? params.get("show").split(",").filter((k) => PARTS.some((p) => p[0] === k)) : defaultShow),
     // "12m", "6m", "year" (this one so far), or a past year such as "2024"
     period: /^(6m|year)$/.test(period) || (/^20\d\d$/.test(period) && period >= 2005 && period <= new Date().getUTCFullYear()) ? period : "12m",
@@ -78,7 +79,8 @@ export function toQuery(options) {
   if (options.color !== COLOR) q.push(`color=${options.color.slice(1)}`);
   if (options.font !== "default") q.push(`font=${options.font}`);
   if (options.start !== "sun") q.push(`start=${options.start}`);
-  for (const [key, , def] of SIZES) if (options[key] !== def) q.push(`${key}=${options[key]}`);
+  if (options.fill) q.push("width=fill");
+  for (const [key, , def] of SIZES) if (options[key] !== def && !(key === "width" && options.fill)) q.push(`${key}=${options[key]}`);
   return q.length ? `?${q.join("&")}` : "";
 }
 
@@ -124,10 +126,10 @@ function calendar(days, options) {
   // A month is named above the first week that starts in it, if there's room before the next name or the edge.
   const month = weeks.map((w) => w[0].date.slice(0, 7));
   const named = month.flatMap((m, i) => (m === month[i - 1] ? [] : [i]));
-  const labels = new Set(named.filter((i, n) => (named[n + 1] ?? weeks.length) - i > 2));
+  const labels = named.filter((i, n) => (named[n + 1] ?? weeks.length) - i > 3);
 
   const column = (week, i) =>
-    `<div class="week">${show.has("months") ? `<span class="month">${labels.has(i) ? monthName.format(new Date(week[0].date)) : ""}</span>` : ""}${week
+    `<div class="week">${show.has("months") ? `<span class="month${labels.indexOf(i) % 2 === 1 ? " extra" : ""}">${labels.includes(i) ? monthName.format(new Date(week[0].date)) : ""}</span>` : ""}${week
       .map(
         (d, n) =>
           `<i data-l="${d.level}" style="${n === 0 && i === 0 ? `margin-top:calc(${row(d.date)}*(var(--cell) + var(--gap)));` : ""}${d.level && show.has("animate") ? `animation-delay:${((i * 7 + n) % 17) * 110}ms` : ""}" title="${d.count ? full.format(d.count) : "No"} ${plural(d.count, "contribution")} on ${longDate.format(new Date(d.date))}"></i>`,
@@ -135,10 +137,9 @@ function calendar(days, options) {
       .join("")}</div>`;
 
   const weekdays = Array.from({ length: 7 }, (_, r) => ["", "Mon", "", "Wed", "", "Fri", ""][(r + first) % 7]);
-  // Newest week first, laid out right to left: a card too narrow for every week scrolls sideways, starting at the newest.
   return `<div class="calendar${show.has("animate") ? " animated" : ""}" style="--weeks:${weeks.length}">${
-    show.has("weekdays") ? `<div class="weekdays">${show.has("months") ? `<span class="month"></span>` : ""}${weekdays.map((d) => `<span>${d}</span>`).join("")}</div>` : ""
-  }<div class="weeks" role="img" aria-label="Contribution calendar">${weeks.map(column).reverse().join("")}</div></div>`;
+    show.has("weekdays") ? `<div class="weekdays">${show.has("months") ? `<span class="month"></span>` : ""}${weekdays.map((d) => `<span${d === "Wed" ? ` class="extra"` : ""}>${d}</span>`).join("")}</div>` : ""
+  }<div class="weeks" role="img" aria-label="Contribution calendar">${weeks.map(column).join("")}</div></div>`;
 }
 
 function body(data, days, options) {
@@ -188,15 +189,14 @@ export function renderCard(data, options, error) {
 .card, .card * { box-sizing: border-box; margin: 0; }
 .card {
   --text: light-dark(#1f2328, #f0f3f6); --muted: light-dark(#59636e, #c0c6cd); --empty: light-dark(#ebedf0, #30363d);
-  --accent: ${options.color}; --size: ${options.text}px; --cell: ${size}px; --gap: ${gap}px;
-  color-scheme: ${options.theme === "auto" ? "light dark" : options.theme}; width: 100%; max-width: ${options.width}px; padding: 16px;
+  --accent: ${options.color}; --size: ${options.text}px; 
+  color-scheme: ${options.theme === "auto" ? "light dark" : options.theme}; container-type: inline-size; width: 100%; max-width: ${options.fill ? "none" : `${options.width}px`}; padding: 16px;
   border: 1px solid light-dark(#d0d7de, #444c56); border-radius: ${options.card}px; color: var(--text);
   ${show.has("background") ? "background: light-dark(#ffffff, #22272e);" : ""}
   font: var(--size)/1.5 ${FONTS.find((f) => f[0] === options.font)[2]}; letter-spacing: ${options.font === "mono" ? "-.03em" : "-.015em"}; overflow-wrap: anywhere; text-align: left;
   -webkit-font-smoothing: antialiased; -webkit-text-size-adjust: 100%;
 }
 .card a { color: inherit; text-decoration: none; display: block; }
-.card a:hover { text-decoration: underline; }
 .card a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 2px; }
 .card p { margin-top: 12px; }
 .card p + p { margin-top: 2px; }
@@ -205,29 +205,34 @@ export function renderCard(data, options, error) {
 .card header > div { min-width: 0; }
 .card img { flex: none; width: 3.5em; height: 3.5em; border-radius: 50%; object-fit: cover; background: var(--empty); }
 .card .name { font-size: 1.4em; font-weight: 650; line-height: 1.2; letter-spacing: -.02em; }
-.card .handle { line-height: 1.35; }
+.card .handle { line-height: 1.5; }
 .card .handle, .card .muted, .card .stats, .card .calendar, .card footer, .card .mark { color: var(--muted); }
 .card .mark { position: absolute; top: 0; right: 0; }
 .card .mark svg { display: block; width: 20px; height: 20px; }
 .card .stats { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px .9em; margin-top: 12px; }
 .card .stats span { white-space: nowrap; }
-.card .stats b, .card footer b { font-size: 1.4em; line-height: 1.2; letter-spacing: -.02em; }
-.card i { display: block; width: var(--cell); height: var(--cell); border-radius: ${options.radius}px; background: var(--empty); flex: none; }
+.card .stats b, .card footer b { font-size: 1.2em; line-height: 1.2; letter-spacing: -.02em; }
+.card i { display: block; width: var(--cell); height: var(--cell); border-radius: var(--round); background: var(--empty); flex: none; }
 ${[1, 2, 3, 4].map((l) => `.card i[data-l="${l}"] { background: color-mix(in srgb, var(--accent) ${44 + l * 14}%, white); }`).join("\n")}
-.card .calendar { --month: calc(var(--size) * .9 + 6px); display: flex; gap: 8px; margin-top: 14px; font-size: .78em; font-weight: 500; line-height: 1.3; }
+/* Every week always fits: --pitch is one square plus its gap, at most the chosen size, less when the card is too narrow. */
+.card .calendar {
+  --side: ${show.has("weekdays") ? "calc(var(--size) * 1.95 + 8px)" : "0px"};
+  --pitch: min(${size + gap}px, (100cqi - var(--side)) / var(--weeks));
+  --cell: calc(var(--pitch) * ${size / (size + gap)}); --gap: calc(var(--pitch) * ${gap / (size + gap)}); --round: calc(var(--pitch) * ${options.radius / (size + gap)});
+  --month: calc(var(--size) * .9 + 6px); display: flex; gap: 8px; margin-top: 14px; font-size: .78em; font-weight: 500; line-height: 1.3; }
 .card .weekdays, .card .week { display: flex; flex-direction: column; gap: var(--gap); flex: none; }
 .card .weekdays { width: 2.5em; }
 .card .weekdays span:not(.month) { height: var(--cell); display: flex; align-items: center; white-space: nowrap; }
 .card .month { height: calc(var(--month) - var(--gap)); white-space: nowrap; width: 0; }
 .card .weeks {
-  flex: 1; min-width: 0; max-width: calc(var(--weeks) * max(16px, var(--cell) + 2 * var(--gap)));
-  display: flex; flex-direction: row-reverse; justify-content: space-between; gap: var(--gap); overflow: auto hidden; scrollbar-width: none;
+  flex: 1; min-width: 0; max-width: calc(var(--weeks) * max(16px, var(--pitch) + var(--gap))); display: flex; justify-content: space-between;
   height: calc(7 * var(--cell) + 6 * var(--gap)${show.has("months") ? " + var(--month)" : ""});
 }
+@container (max-width: ${options.text * 30}px) { .card .extra { visibility: hidden; } } /* no room for every name */
 .card .week { width: var(--cell); }
 .card footer { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 1.2em; margin-top: 10px; }
 .card .legend { --cell: 9px; display: flex; align-items: center; gap: 3px; margin-left: auto; font-size: .85em; }
-.card .legend i { border-radius: 2px; }
+.card .legend i { --round: 2px; }
 @media (prefers-reduced-motion: no-preference) { .card .animated i:not([data-l="0"]) { animation: glimmer 4.8s ease-in-out infinite; } }
 @keyframes glimmer {
   0%, 82%, 100% { filter: none; box-shadow: none; transform: none; }

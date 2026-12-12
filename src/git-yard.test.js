@@ -35,6 +35,7 @@ test("options survive the round trip, and bad ones become defaults", () => {
   const q = "?show=name,calendar&period=2024&theme=dark&color=ff0088&font=mono&start=mon&size=14&gap=1";
   expect(toQuery(options(q))).toBe(q);
   expect(toQuery(options("color=red;}&theme=x&size=abc&period=1&font=x&show="))).toBe("?show=");
+  expect(toQuery(options("width=fill"))).toBe("?width=fill");
   expect(options("size=9999").size).toBe(14);
 });
 
