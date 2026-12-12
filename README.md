@@ -1,4 +1,4 @@
-# <img src="docs/icon.svg" width="28" align="center" alt="">&nbsp; Git Yard
+# <img src="docs/icon.svg" width="26" alt="">&nbsp; Git Yard
 
 Turn a GitHub or GitLab handle into a contribution card you can embed on any site.
 
