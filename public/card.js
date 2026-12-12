@@ -10,7 +10,7 @@ export const COLOR = "#2da44e";
 
 /** Fonts every device already has: [key, label, CSS]. */
 export const FONTS = [
-  ["default", "Platform default", `-apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif`],
+  ["default", "Platform default", `-apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif`],
   ["sans", "Clean sans", "Arial, Helvetica, sans-serif"],
   ["serif", "Classic serif", `Georgia, "Times New Roman", serif`],
   ["mono", "Developer mono", "ui-monospace, SFMono-Regular, Menlo, monospace"],
@@ -27,7 +27,7 @@ export const PARTS = [
   ["following", "Following", false],
   ["stars", "Stars", true],
   ["repos", "Repositories", true],
-  ["streak", "Longest streak", false],
+  ["streak", "Best streak", true],
   ["calendar", "Calendar", true],
   ["months", "Months", true],
   ["weekdays", "Weekdays", true],
@@ -39,6 +39,7 @@ export const PARTS = [
 
 /** Number options: [key, label, default, min, max]. */
 export const SIZES = [
+  ["width", "Card width", 448, 448, 760], // 448 = two columns on Looop; 760 = a whole year without scrolling
   ["size", "Square size", 10, 6, 14],
   ["gap", "Gap", 3, 1, 7],
   ["radius", "Square radius", 2, 0, 7],
@@ -145,20 +146,20 @@ function body(data, days, options) {
   const on = (key) => show.has(key) && data[key] != null && data[key] !== "";
   const link = (html, attrs) => `<a ${attrs} href="${esc(data.url)}" target="_blank" rel="noopener">${html}</a>`;
 
-  const avatar = on("avatar") ? `<img src="${esc(data.avatar)}" alt="" width="42" height="42">` : "";
+  const avatar = on("avatar") ? `<img src="${esc(data.avatar)}" alt="">` : "";
   const title = show.has("name") ? link(esc(data.name || data.user), `class="name"`) : "";
   const handle = show.has("handle") ? link(`@${esc(data.user)}`, `class="handle"`) : "";
   const site = data.source === "gitlab" ? "GitLab" : "GitHub";
   const mark = link(ICON[data.source], `class="mark" title="${site}" aria-label="Open on ${site}"`);
 
-  const stat = (n, one, many) => `<span><b>${short.format(n)}</b>${plural(n, one, many)}</span>`;
+  const stat = (n, one, many) => `<span><b>${short.format(n)}</b> ${plural(n, one, many)}</span>`;
   const streak = longestStreak(days);
   const stats = [
     on("followers") && stat(data.followers, "follower"),
     on("following") && stat(data.following, "following", "following"),
     on("stars") && stat(data.stars, "star"),
-    on("repos") && stat(data.repos, data.source === "gitlab" ? "project" : "repository", data.source === "gitlab" ? "projects" : "repositories"),
-    show.has("streak") && stat(streak, "day longest streak", "days longest streak"),
+    on("repos") && stat(data.repos, data.source === "gitlab" ? "project" : "repo", data.source === "gitlab" ? "projects" : "repos"),
+    show.has("streak") && stat(streak, "day best streak", "day best streak"),
   ].filter(Boolean);
 
   const total = days.reduce((n, d) => n + d.count, 0);
@@ -183,52 +184,50 @@ function body(data, days, options) {
 export function renderCard(data, options, error) {
   const { show, size, gap } = options;
   const days = error ? [] : daysIn(data.days, options.period);
-  // Shorter periods make a narrower card, so the squares stay together.
-  const weeks = show.has("calendar") && days.length ? Math.ceil(days.length / 7) + 1 : 53;
-  const widest = Math.max(420, Math.ceil(weeks * Math.max(14.9, size + gap)) + 70);
   return `<style>
 .card, .card * { box-sizing: border-box; margin: 0; }
 .card {
   --text: light-dark(#1f2328, #f0f3f6); --muted: light-dark(#59636e, #c0c6cd); --empty: light-dark(#ebedf0, #30363d);
   --accent: ${options.color}; --size: ${options.text}px; --cell: ${size}px; --gap: ${gap}px;
-  color-scheme: ${options.theme === "auto" ? "light dark" : options.theme}; container-type: inline-size; width: 100%; max-width: ${widest}px; padding: 18px;
+  color-scheme: ${options.theme === "auto" ? "light dark" : options.theme}; width: 100%; max-width: ${options.width}px; padding: 16px;
   border: 1px solid light-dark(#d0d7de, #444c56); border-radius: ${options.card}px; color: var(--text);
   ${show.has("background") ? "background: light-dark(#ffffff, #22272e);" : ""}
-  font: var(--size)/1.5 ${FONTS.find((f) => f[0] === options.font)[2]}; overflow-wrap: anywhere; text-align: left;
+  font: var(--size)/1.5 ${FONTS.find((f) => f[0] === options.font)[2]}; letter-spacing: ${options.font === "mono" ? "-.03em" : "-.015em"}; overflow-wrap: anywhere; text-align: left;
   -webkit-font-smoothing: antialiased; -webkit-text-size-adjust: 100%;
 }
 .card a { color: inherit; text-decoration: none; display: block; }
 .card a:hover { text-decoration: underline; }
 .card a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 2px; }
-.card p { margin-top: 10px; }
-.card b { color: var(--text); font-weight: 700; font-variant-numeric: tabular-nums; }
-.card header { position: relative; display: flex; align-items: center; min-height: 42px; padding-right: 30px; }
+.card p { margin-top: 12px; }
+.card p + p { margin-top: 2px; }
+.card b { color: var(--text); font-weight: 650; font-variant-numeric: tabular-nums; }
+.card header { position: relative; display: flex; align-items: center; gap: 1em; min-height: 20px; padding-right: 30px; }
 .card header > div { min-width: 0; }
-.card img { flex: none; margin: 0 16px 0 48px; border-radius: 50%; object-fit: cover; background: var(--empty); }
-.card .name { margin-bottom: 4px; font-size: 1.3em; font-weight: 650; line-height: 1.25; }
-.card .handle { font-size: .92em; font-weight: 450; }
+.card img { flex: none; width: 3.5em; height: 3.5em; border-radius: 50%; object-fit: cover; background: var(--empty); }
+.card .name { font-size: 1.4em; font-weight: 650; line-height: 1.2; letter-spacing: -.02em; }
+.card .handle { line-height: 1.35; }
 .card .handle, .card .muted, .card .stats, .card .calendar, .card footer, .card .mark { color: var(--muted); }
 .card .mark { position: absolute; top: 0; right: 0; }
 .card .mark svg { display: block; width: 20px; height: 20px; }
-.card .stats { display: flex; flex-wrap: wrap; gap: 10px 30px; margin-top: 15px; font-size: .83em; }
-.card .stats b { display: block; margin-bottom: 3px; font-size: 1.3em; line-height: 1; }
+.card .stats { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px .9em; margin-top: 12px; }
+.card .stats span { white-space: nowrap; }
+.card .stats b, .card footer b { font-size: 1.4em; line-height: 1.2; letter-spacing: -.02em; }
 .card i { display: block; width: var(--cell); height: var(--cell); border-radius: ${options.radius}px; background: var(--empty); flex: none; }
 ${[1, 2, 3, 4].map((l) => `.card i[data-l="${l}"] { background: color-mix(in srgb, var(--accent) ${44 + l * 14}%, white); }`).join("\n")}
-.card .calendar { --month: calc(var(--size) * .9 + 6px); display: flex; gap: 8px; margin-top: 16px; font-size: .68em; font-weight: 500; line-height: 1.3; }
+.card .calendar { --month: calc(var(--size) * .9 + 6px); display: flex; gap: 8px; margin-top: 14px; font-size: .78em; font-weight: 500; line-height: 1.3; }
 .card .weekdays, .card .week { display: flex; flex-direction: column; gap: var(--gap); flex: none; }
-.card .weekdays { width: 24px; font-size: .91em; }
+.card .weekdays { width: 2.5em; }
 .card .weekdays span:not(.month) { height: var(--cell); display: flex; align-items: center; white-space: nowrap; }
 .card .month { height: calc(var(--month) - var(--gap)); white-space: nowrap; width: 0; }
 .card .weeks {
-  flex: 1; min-width: 0; max-width: calc(var(--weeks) * max(16px, var(--cell) + 2 * var(--gap))); 
+  flex: 1; min-width: 0; max-width: calc(var(--weeks) * max(16px, var(--cell) + 2 * var(--gap)));
   display: flex; flex-direction: row-reverse; justify-content: space-between; gap: var(--gap); overflow: auto hidden; scrollbar-width: none;
   height: calc(7 * var(--cell) + 6 * var(--gap)${show.has("months") ? " + var(--month)" : ""});
 }
 .card .week { width: var(--cell); }
-.card footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 16px; margin-top: 10px; font-size: .76em; }
-.card .legend { --cell: 9px; display: flex; align-items: center; gap: 3px; margin-left: auto; }
+.card footer { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 1.2em; margin-top: 10px; }
+.card .legend { --cell: 9px; display: flex; align-items: center; gap: 3px; margin-left: auto; font-size: .85em; }
 .card .legend i { border-radius: 2px; }
-@container (max-width: 520px) { .card .stats { column-gap: 13px; } }
 @media (prefers-reduced-motion: no-preference) { .card .animated i:not([data-l="0"]) { animation: glimmer 4.8s ease-in-out infinite; } }
 @keyframes glimmer {
   0%, 82%, 100% { filter: none; box-shadow: none; transform: none; }
@@ -242,6 +241,6 @@ ${[1, 2, 3, 4].map((l) => `.card i[data-l="${l}"] { background: color-mix(in srg
 export function renderPage(data, options, error) {
   return `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(error ?? `${data.name || data.user}'s contributions`)}</title>
-<style>body { margin: 0; min-height: 100vh; display: grid; place-items: center; }</style></head>
+<style>body { margin: 0; min-height: 100vh; display: grid; grid-template-columns: minmax(0, 1fr); place-items: center; }</style></head>
 <body><div class="card">${renderCard(data, options, error)}</div><script type="module" src="/embed.js"></script></body></html>`;
 }

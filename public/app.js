@@ -9,17 +9,12 @@ const PALETTES = [
   ["Berry", "#e25587", ["#ffdce9", "#f5a4c0", "#ec78a1"]],
   ["Lagoon", "#009c95", ["#c7f4ef", "#69d8ce", "#24bdb5"]],
 ];
-// One switch for the three numbers. The card's address can also show each on its own, plus the bio, location,
-// following and longest streak (see the README).
-const STATS = ["followers", "stars", "repos"];
-const SWITCHES = [["avatar"], ["name"], ["handle"], ["stats", "Stats", STATS], ["months"], ["weekdays"], ["total"], ["legend"], ["animate"], ["background"]].map(
-  ([key, label = PARTS.find((p) => p[0] === key)[1], keys = [key]]) => ({ label, keys }),
-);
+const SWITCHES = PARTS.filter(([key]) => key !== "calendar");
 
 // This page's address holds the profile and every setting (?user=github/name&theme=dark…), so a reload keeps them.
 const params = new URLSearchParams(location.search);
 let options = parseOptions(params);
-let target = parseTarget((params.get("user") ?? "").replace(/^(github|gitlab)\//, "$1.com/")) ?? { source: "github", user: "yuenletsgo" };
+let target = parseTarget((params.get("user") ?? "").replace(/^(github|gitlab)\//, "$1.com/")) ?? { source: "github", user: "" }; // no user = the start screen
 let data = null;
 let latest = 0; // which request the page is waiting for: a slow older one must not win
 
@@ -30,19 +25,22 @@ const card = shadow.firstChild;
 
 const check = `<svg aria-hidden="true"><use href="#check"/></svg>`;
 for (const el of document.querySelectorAll("[data-icon]")) el.innerHTML = ICON[el.dataset.icon];
-$("parts").innerHTML = SWITCHES.map((s, i) => `<button type="button" value="${i}"><span class="tick">${check}</span>${s.label}</button>`).join("");
+$("parts").innerHTML = SWITCHES.map(([key, label]) => `<button type="button" value="${key}"><span class="tick">${check}</span>${label}</button>`).join("");
 $("palettes").innerHTML = PALETTES.map(([name, color, tones]) => `<button type="button" value="${color}"><span class="tones">${[...tones, color].map((t) => `<i style="background:${t}"></i>`).join("")}</span>${name}${check}</button>`).join("");
 $("sizes").innerHTML = SIZES.map(([key, label, , min, max]) => `<div class="range-row"><label for="${key}">${label}</label><input type="range" id="${key}" name="${key}" min="${min}" max="${max}"><output for="${key}"></output></div>`).join("");
 form.elements.font.innerHTML = FONTS.map(([key, label]) => `<option value="${key}">${label}</option>`).join("");
 
 const press = (box, on) => { for (const b of $(box).querySelectorAll("button")) b.setAttribute("aria-pressed", on(b.value)); };
-const isOn = (s) => s.keys.some((k) => options.show.has(k));
 const cardUrl = () => `${location.origin}/embed/${data.source}/${data.user}${toQuery(options)}`;
 
 /** Makes the whole page match `target`, `options` and `data`. */
 function draw() {
   press("site", (v) => v === target.source);
-  press("parts", (v) => isOn(SWITCHES[v]));
+  press("parts", (v) => options.show.has(v));
+  for (const b of $("parts").children) {
+    b.disabled = !!data && b.value in data && data[b.value] == null; // GitLab keeps followers private, or there's no bio
+    b.title = b.disabled ? "Not available for this profile" : "";
+  }
   press("palettes", (v) => v === options.color);
   for (const key of ["font", "theme", "period", "start", "color"]) form.elements[key].value = options[key];
   for (const [key] of SIZES) {
@@ -53,9 +51,10 @@ function draw() {
   const [r, g, b] = [1, 3, 5].map((i) => parseInt(options.color.slice(i, i + 2), 16));
   document.documentElement.style.setProperty("--user-color", options.color);
   document.documentElement.style.setProperty("--on-color", r * 0.299 + g * 0.587 + b * 0.114 > 170 ? "#1f2328" : "#fff"); // readable on pale colours
+  if (!target.user) return;
   $("profile").href = `https://${target.source}.com/${target.user}`;
-  history.replaceState(null, "", `?user=${target.source}/${target.user}${toQuery(options).replace("?", "&")}`);
   if (!data) return;
+  history.replaceState(null, "", `?user=${target.source}/${target.user}${toQuery(options).replace("?", "&")}`);
   card.innerHTML = renderCard(data, options);
   writeCode();
 }
@@ -75,8 +74,16 @@ function showPeriods() {
   form.elements.period.innerHTML = `<option value="12m">Last 12 months</option><option value="year">This year</option><option value="6m">Last 6 months</option>${years.map((y) => `<option>${y}</option>`).join("")}`;
 }
 
+const isStart = () => document.documentElement.classList.contains("empty");
+/** Moves between the start screen and the whole page. */
+function showStart(on) {
+  if (isStart() === on) return;
+  const change = () => document.documentElement.classList.toggle("empty", on);
+  document.startViewTransition ? document.startViewTransition(change) : change();
+}
+
 function setStatus(text, live = false) {
-  $("status").textContent = text;
+  $("status").textContent = $("message").textContent = text;
   $("status").classList.toggle("live", live);
 }
 
@@ -88,6 +95,7 @@ function fail(message) {
   for (const b of COPIES) b.disabled = true;
   press("site", (v) => v === target.source);
   setStatus("Couldn't load");
+  $("message").textContent = message;
 }
 
 async function load() {
@@ -102,6 +110,7 @@ async function load() {
   else {
     data = answer;
     for (const b of COPIES) b.disabled = false;
+    showStart(false);
     setStatus(answer.partial ? "Some numbers are missing, try again later" : "Live", !answer.partial);
   }
   showPeriods();
@@ -113,7 +122,14 @@ let typing;
 function find() {
   clearTimeout(typing);
   const text = $("handle").value;
-  if (!text.trim()) return;
+  if (!text.trim()) {
+    latest++;
+    data = null;
+    target.user = "";
+    setStatus("");
+    history.replaceState(null, "", location.pathname);
+    return showStart(true);
+  }
   const found = parseTarget(text, target.source);
   if (!found) return fail(`That isn't a valid ${target.source === "gitlab" ? "GitLab" : "GitHub"} handle`);
   if (text !== found.user && /[/@\s]/.test(text)) $("handle").value = found.user;
@@ -122,15 +138,18 @@ function find() {
   load();
 }
 $("handle").value = target.user;
-$("handle").addEventListener("input", () => { clearTimeout(typing); typing = setTimeout(find, 700); });
+$("handle").addEventListener("input", () => {
+  clearTimeout(typing);
+  if (!isStart()) typing = setTimeout(find, 700); // the start screen waits for Enter or the button
+});
 $("account").addEventListener("submit", (e) => { e.preventDefault(); find(); $("handle").blur(); });
 $("site").addEventListener("click", (e) => {
   const source = e.target.closest("button")?.value;
   if (!source || source === target.source) return;
   target = { ...target, source };
-  $("handle").value ||= target.user;
   data = null;
-  find();
+  if (isStart()) press("site", (v) => v === source);
+  else find();
 });
 
 // --- Settings ---
@@ -156,9 +175,7 @@ $("palettes").addEventListener("click", (e) => {
 $("parts").addEventListener("click", (e) => {
   const button = e.target.closest("button");
   if (!button) return;
-  const s = SWITCHES[button.value];
-  const on = isOn(s);
-  for (const key of s.keys) options.show[on ? "delete" : "add"](key);
+  options.show[options.show.has(button.value) ? "delete" : "add"](button.value);
   draw();
 });
 $("reset").addEventListener("click", () => {
@@ -207,4 +224,8 @@ for (const button of COPIES) {
 showTheme();
 showPeriods();
 draw();
-load();
+if (target.user) load();
+else {
+  document.documentElement.classList.add("empty");
+  if (matchMedia("(hover: hover)").matches) $("handle").focus(); // on phones this would pop the keyboard up
+}

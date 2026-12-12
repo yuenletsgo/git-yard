@@ -4,7 +4,7 @@ Type a GitHub or GitLab handle, style the card, and embed your contributions on 
 
 ```html
 <iframe src="https://YOUR-DOMAIN/embed/github/torvalds" title="torvalds's contributions"
-  width="100%" height="271" style="border:0;color-scheme:light" loading="lazy"></iframe>
+  width="100%" height="257" style="border:0;color-scheme:light" loading="lazy"></iframe>
 ```
 
 ## Run it
@@ -28,6 +28,7 @@ bun test
 | `color` | Six-digit hex without `#` |
 | `start` | `mon`. Default: Sunday |
 | `font` | `sans`, `serif` or `mono`. Default: the device's own |
+| `width` | Widest the card gets, 448 to 760 pixels. Default: 448 |
 | `size` `gap` `radius` | Squares: size, space between and corner radius, in pixels |
 | `card` `text` | Card corner radius and text size, in pixels |
 
