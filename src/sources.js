@@ -35,7 +35,7 @@ async function github(user, year, env) {
     // ponytail: stars = the 100 most-starred repos (own, not forks). Read every page if that's ever too few.
     get(`${api}/search/repositories?q=user:${user}&sort=stars&per_page=100`, env.GITHUB_TOKEN),
   ]);
-  if (page.status === 404) throw new NotFound(`No GitHub user called ${user}`);
+  if (page.status === 404) throw new NotFound(`We can't find @${user} on GitHub`);
   if (!page.ok) throw new Error(`GitHub answered ${page.status}`);
   const days = parseGithubCalendar(await page.text()).filter((d) => d.date <= today());
   if (!days.length && year !== new Date().getUTCFullYear()) throw new Error("GitHub's calendar couldn't be read");
@@ -77,9 +77,9 @@ async function gitlab(user) {
   ]);
   if (!found.ok) throw new Error(`GitLab answered ${found.status}`);
   const [profile] = await found.json();
-  if (!profile) throw new NotFound(`No GitLab user called ${user}`);
+  if (!profile) throw new NotFound(`We can't find @${user} on GitLab`);
   // A private profile sends the calendar request to the sign-in page instead.
-  if (!calendar.ok || !calendar.headers.get("content-type")?.includes("json")) throw new NotFound(`${user}'s GitLab activity is private`);
+  if (!calendar.ok || !calendar.headers.get("content-type")?.includes("json")) throw new NotFound(`@${user} keeps their GitLab activity private`);
 
   const projects = await get(`${api}/users/${profile.id}/projects?order_by=star_count&per_page=100&simple=true`);
   return {

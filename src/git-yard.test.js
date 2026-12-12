@@ -1,7 +1,7 @@
 import { expect, test } from "bun:test";
 import { fillGitlabCalendar, parseGithubCalendar } from "./sources.js";
 import worker from "./worker.js";
-import { daysIn, longestStreak, parseOptions, parseTarget, renderCard, toQuery } from "../public/card.js";
+import { daysIn, longestStreak, oklch, parseOptions, parseTarget, renderCard, toQuery } from "../public/card.js";
 
 const options = (q = "") => parseOptions(new URLSearchParams(q));
 
@@ -65,4 +65,13 @@ test("profile text can't inject HTML", () => {
 test("invalid usernames never reach GitHub", async () => {
   const res = await worker.fetch(new Request("http://x/api/github/a%2Fb"), {}, {});
   expect(res.status).toBe(404);
+});
+
+test("colours come as OKLCH, with hex for older browsers", () => {
+  expect(oklch("#2da44e")).toBe("oklch(0.6343 0.162 148.39)");
+  expect(oklch("#ffffff")).toBe("oklch(1 0 0)");
+  const [old, modern] = renderCard({ source: "github", user: "a", days: [] }, options("theme=dark")).split("@supports");
+  expect(old).toContain("--bg: #22272e;");
+  expect(old).not.toMatch(/oklch|light-dark/);
+  expect(modern).toContain("--accent: oklch(0.6343 0.162 148.39);");
 });

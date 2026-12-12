@@ -8,6 +8,37 @@ export const ICON = {
 };
 export const COLOR = "#2da44e";
 
+/** "#2da44e" → [lightness, chroma, hue] in OKLCH (the standard sRGB → OKLab matrices). */
+export function toLch(hex) {
+  const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
+  const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b);
+  const m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b);
+  const s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
+  const A = 1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s;
+  const B = 0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s;
+  return [0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s, Math.hypot(A, B), (Math.atan2(B, A) * 180) / Math.PI];
+}
+const lch = ([l, c, h], alpha) => `oklch(${+l.toFixed(4)} ${+c.toFixed(4)} ${c < 0.0005 ? 0 : +((h + 360) % 360).toFixed(2)}${alpha ? ` / ${alpha}` : ""})`;
+export const oklch = (hex, alpha) => lch(toLch(hex), alpha);
+
+/** What a browser must know to get the OKLCH colours; the others get the same colours as hex. */
+export const MODERN = "(color: light-dark(oklch(0 0 0), oklch(1 0 0)))";
+
+// The card's own colours: [light, dark].
+const INK = { text: ["#1f2328", "#f0f3f6"], muted: ["#59636e", "#c0c6cd"], empty: ["#ebedf0", "#30363d"], line: ["#d0d7de", "#444c56"], bg: ["#ffffff", "#22272e"] };
+
+/** The colour variables: hex for every browser, then OKLCH for those that can. */
+function colors({ theme, color }) {
+  const list = (value) => Object.entries(INK).map(([name, pair]) => `--${name}: ${value(pair)};`).join(" ");
+  // The four levels go from a pale version of the colour to the colour itself.
+  const share = [0.58, 0.72, 0.86, 1];
+  const [l, c, h] = toLch(color);
+  const pale = (part) => `#${[1, 3, 5].map((i) => Math.round(parseInt(color.slice(i, i + 2), 16) * part + 255 * (1 - part)).toString(16).padStart(2, "0")).join("")}`;
+  return `.card { ${list((pair) => pair[theme === "dark" ? 1 : 0])} --accent: ${color}; --glow: ${color}73; ${share.map((part, i) => `--l${i + 1}: ${pale(part)};`).join(" ")} }
+${theme === "auto" ? `@media (prefers-color-scheme: dark) { .card { ${list((pair) => pair[1])} } }` : ""}
+@supports ${MODERN} { .card { ${list((pair) => `light-dark(${oklch(pair[0])}, ${oklch(pair[1])})`)} --accent: ${oklch(color)}; --glow: ${oklch(color, 0.45)}; ${share.map((part, i) => `--l${i + 1}: ${lch([l * part + 1 - part, c * part, h])};`).join(" ")} } }`;
+}
+
 /** Fonts every device already has: [key, label, CSS]. */
 export const FONTS = [
   ["default", "Platform default", `-apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif`],
@@ -183,13 +214,13 @@ export function renderCard(data, options, error) {
   const { show, size } = options;
   const days = error ? [] : daysIn(data.days, options.period);
   return `<style>
+${colors(options)}
 .card, .card * { box-sizing: border-box; margin: 0; }
 .card {
-  --text: light-dark(#1f2328, #f0f3f6); --muted: light-dark(#59636e, #c0c6cd); --empty: light-dark(#ebedf0, #30363d);
-  --accent: ${options.color}; --size: ${options.text}px; 
+  --size: ${options.text}px; 
   color-scheme: ${options.theme === "auto" ? "light dark" : options.theme}; container-type: inline-size; width: 100%; padding: 16px;
-  border: 1px solid light-dark(#d0d7de, #444c56); border-radius: ${options.card}px; color: var(--text);
-  ${show.has("background") ? "background: light-dark(#ffffff, #22272e);" : ""}
+  border: 1px solid var(--line); border-radius: ${options.card}px; color: var(--text);
+  ${show.has("background") ? "background: var(--bg);" : ""}
   font: var(--size)/1.5 ${FONTS.find((f) => f[0] === options.font)[2]}; letter-spacing: ${options.font === "mono" ? "-.03em" : "-.015em"}; overflow-wrap: anywhere; text-align: left;
   -webkit-font-smoothing: antialiased; -webkit-text-size-adjust: 100%;
 }
@@ -210,7 +241,7 @@ export function renderCard(data, options, error) {
 .card .stats span { white-space: nowrap; }
 .card .stats b, .card footer b { font-size: 1.2em; line-height: 1.2; letter-spacing: -.02em; }
 .card i { display: block; width: var(--cell); height: var(--cell); border-radius: var(--round); background: var(--empty); flex: none; }
-${[1, 2, 3, 4].map((l) => `.card i[data-l="${l}"] { background: color-mix(in srgb, var(--accent) ${44 + l * 14}%, white); }`).join("\n")}
+${[1, 2, 3, 4].map((l) => `.card i[data-l="${l}"] { background: var(--l${l}); }`).join("\n")}
 /* --pitch is one square plus its gap: the width shared out between the weeks, times the chosen size. Square and gap keep their ratio. */
 .card .calendar {
   --side: ${show.has("weekdays") ? "calc(var(--size) * .78 + 6px)" : "0px"};
@@ -233,7 +264,7 @@ ${[1, 2, 3, 4].map((l) => `.card i[data-l="${l}"] { background: color-mix(in srg
 @media (prefers-reduced-motion: no-preference) { .card .animated i:not([data-l="0"]) { animation: glimmer 4.8s ease-in-out infinite; } }
 @keyframes glimmer {
   0%, 82%, 100% { filter: none; box-shadow: none; transform: none; }
-  88% { filter: brightness(1.22); box-shadow: 0 0 7px color-mix(in srgb, var(--accent) 45%, transparent); transform: scale(1.08); }
+  88% { filter: brightness(1.22); box-shadow: 0 0 7px var(--glow); transform: scale(1.08); }
 }
 </style>${error ? `<p class="muted" style="margin:0">${esc(error)}</p>` : body(data, days, options)}`;
 }
