@@ -1,4 +1,4 @@
-# Git Yard
+# <img src="docs/icon.svg" width="28" align="center" alt="">&nbsp; Git Yard
 
 Turn a GitHub or GitLab handle into a contribution card you can embed on any site.
 
@@ -9,6 +9,8 @@ Turn a GitHub or GitLab handle into a contribution card you can embed on any sit
 - Light, dark, or matching each visitor's device
 - Stays up to date: numbers are looked up when someone views a card, then reused for an hour
 - No sign-in, no tracking, no dependencies
+
+![The same editor in dark mode with a wider, blue card](docs/preview-dark.png)
 
 ## Use it
 
