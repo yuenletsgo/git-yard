@@ -45,7 +45,7 @@ bun test
 2. In Cloudflare, go to **Workers & Pages > Create application**, connect GitHub, and choose your fork.
 3. Name it `git-yard`, keep the other settings as they are, and deploy.
    Then replace `git-yard.yuendev-s.workers.dev` in `public/` with your own address,
-   and the Google Analytics ID in `public/index.html` with yours (or remove that script).
+   and the Google Analytics ID in `public/index.html` with yours (or remove that script and the cookie banner).
 4. In the new Worker, go to **Settings > Variables and Secrets** and add a secret called `GITHUB_TOKEN`: a
    [GitHub token](https://github.com/settings/personal-access-tokens/new) with no extra permissions. It's optional, but
    without it followers, stars and repositories can go missing when the site is busy.

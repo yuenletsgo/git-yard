@@ -276,6 +276,21 @@ for (const button of COPIES) {
   });
 }
 
+let seen;
+try { seen = localStorage.cookies; } catch {}
+$("cookies").hidden = !!seen;
+$("cookiesOk").addEventListener("click", () => {
+  $("cookies").hidden = true;
+  try { localStorage.cookies = "ok"; } catch {}
+});
+// Touch screens can't hover: the first tap shows the bubble, the next one opens the link.
+$("cat").addEventListener("click", (e) => {
+  if (matchMedia("(hover: hover)").matches || $("cat").classList.contains("hi")) return;
+  e.preventDefault();
+  $("cat").classList.add("hi");
+});
+addEventListener("click", (e) => { if (!$("cat").contains(e.target)) $("cat").classList.remove("hi"); });
+
 showTheme();
 if (!linked) showPeriods();
 draw();
