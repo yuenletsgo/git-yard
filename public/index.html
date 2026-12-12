@@ -9,7 +9,7 @@
 <link rel="stylesheet" href="/style.css">
 <script>document.documentElement.classList.toggle("empty", !new URLSearchParams(location.search).get("user"))</script>
 <script>
-  // "light", "dark" or "light dark" (the device's own). data-dark is for browsers without light-dark().
+  // theme is "light", "dark" or "light dark" (follows the device). data-dark is for browsers without light-dark().
   const dark = matchMedia("(prefers-color-scheme: dark)");
   function setTheme(theme) {
     const root = document.documentElement;

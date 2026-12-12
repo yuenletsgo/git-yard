@@ -67,7 +67,7 @@ test("invalid usernames never reach GitHub", async () => {
   expect(res.status).toBe(404);
 });
 
-test("colours come as OKLCH, with hex for older browsers", () => {
+test("colors come as OKLCH, with hex for older browsers", () => {
   expect(oklch("#2da44e")).toBe("oklch(0.6343 0.162 148.39)");
   expect(oklch("#ffffff")).toBe("oklch(1 0 0)");
   const [old, modern] = renderCard({ source: "github", user: "a", days: [] }, options("theme=dark")).split("@supports");

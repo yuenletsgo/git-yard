@@ -1,4 +1,4 @@
-// Cloudflare Pages runs this for every /api/… address. The work itself is in src/worker.js.
+// Cloudflare Pages serves /api/… from here.
 import worker from "../../src/worker.js";
 
 export const onRequestGet = (ctx) => worker.fetch(ctx.request, ctx.env, ctx);

@@ -1,5 +1,4 @@
-// Where the numbers come from. Both sources return the same shape; a value that couldn't be read is null,
-// and the card leaves it out.
+// Reads profiles from GitHub and GitLab into the same shape. Values that aren't available are null, and the card leaves them out.
 
 const get = (url, token) =>
   fetch(url, { headers: { "User-Agent": "git-yard", ...(token && { Authorization: `Bearer ${token}` }) } });
@@ -10,7 +9,7 @@ const today = () => new Date().toISOString().slice(0, 10);
 
 export class NotFound extends Error {}
 
-/** github.com/users/<name>/contributions (the calendar GitHub shows on a profile) → [{ date, count, level }]. */
+/** HTML of github.com/users/<name>/contributions → [{ date, count, level }]. */
 export function parseGithubCalendar(html) {
   const counts = new Map(
     [...html.matchAll(/<tool-tip[^>]*\sfor="([^"]+)"[^>]*>\s*([\d,]+|No) contribution/g)].map(([, id, n]) => [
@@ -32,7 +31,7 @@ async function github(user, year, env) {
   const [page, profile, repos] = await Promise.all([
     get(`https://github.com/users/${user}/contributions${range}`),
     get(`${api}/users/${user}`, env.GITHUB_TOKEN).then(json),
-    // ponytail: stars = the 100 most-starred repos (own, not forks). Read every page if that's ever too few.
+    // Stars are added up from the 100 most-starred repositories, without forks.
     get(`${api}/search/repositories?q=user:${user}&sort=stars&per_page=100`, env.GITHUB_TOKEN),
   ]);
   if (page.status === 404) throw new NotFound(`We can't find @${user} on GitHub`);
@@ -50,15 +49,15 @@ async function github(user, year, env) {
     followers: profile?.followers ?? null,
     following: profile?.following ?? null,
     repos: profile?.public_repos ?? null,
-    // 422 = the account has no public repos to search
+    // 422 means there are no public repositories
     stars: repos.status === 422 ? 0 : repos.ok ? sum((await repos.json()).items, "stargazers_count") : null,
     since: profile ? Number(profile.created_at.slice(0, 4)) : null,
     days,
-    partial: !profile || !(repos.ok || repos.status === 422), // rate-limited: don't keep this answer for long
+    partial: !profile || !(repos.ok || repos.status === 422), // rate limited, so cached only briefly
   };
 }
 
-/** GitLab's { "2026-01-16": 2 } (only days with activity, last 12 months) → every day, with GitLab's own four levels. */
+/** GitLab only lists active days ({ "2026-01-16": 2 }); this fills in the rest of the year. */
 export function fillGitlabCalendar(calendar, end = today()) {
   const last = Date.parse(end);
   return Array.from({ length: 365 }, (_, i) => {
@@ -68,7 +67,7 @@ export function fillGitlabCalendar(calendar, end = today()) {
   });
 }
 
-// GitLab shows followers, bio and older years only to signed-in apps, so those stay null.
+// GitLab needs a login for followers, bio and location.
 async function gitlab(user) {
   const api = "https://gitlab.com/api/v4";
   const [found, calendar] = await Promise.all([
@@ -78,7 +77,7 @@ async function gitlab(user) {
   if (!found.ok) throw new Error(`GitLab answered ${found.status}`);
   const [profile] = await found.json();
   if (!profile) throw new NotFound(`We can't find @${user} on GitLab`);
-  // A private profile sends the calendar request to the sign-in page instead.
+  // Private profiles redirect to the sign-in page.
   if (!calendar.ok || !calendar.headers.get("content-type")?.includes("json")) throw new NotFound(`@${user} keeps their GitLab activity private`);
 
   const projects = await get(`${api}/users/${profile.id}/projects?order_by=star_count&per_page=100&simple=true`);

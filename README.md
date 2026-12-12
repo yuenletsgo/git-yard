@@ -1,66 +1,122 @@
 # Git Yard
 
-Type a GitHub or GitLab handle, style the card, and embed your contributions on any site.
+Turn a GitHub or GitLab handle into a contribution card you can embed on any site.
+
+![The Git Yard editor, with a contribution card in the preview and its settings on the right](docs/preview.png)
+
+- Choose what the card shows: avatar, stats, best streak, calendar and more
+- Pick a palette or any color, plus the font, sizes and corners
+- Light, dark, or matching each visitor's device
+- Stays up to date: numbers are looked up when someone views a card, then reused for an hour
+- No sign-in, no tracking, no dependencies
+
+## Use it
+
+1. Enter a handle, or paste a profile link.
+2. Style the card.
+3. Select **Copy embed** and paste the code into your site.
+
+The code looks like this:
 
 ```html
-<iframe src="https://YOUR-DOMAIN/embed/github/torvalds" title="torvalds's contributions"
+<iframe src="https://YOUR-DOMAIN/embed/github/octocat" title="octocat's contributions"
   width="448" height="219" style="border:0;max-width:100%;color-scheme:light" loading="lazy"></iframe>
 ```
 
-## Run it
+## Run it locally
 
-Needs [Bun](https://bun.sh). There is nothing to install.
+You need [Bun](https://bun.sh). There is nothing to install.
 
 ```bash
 bun run dev    # http://localhost:5185
 bun test
 ```
 
-## Card address
+## Host your own
 
-`/embed/github/<user>` or `/embed/gitlab/<user>`, plus any of these. The page writes them for you.
+<details>
+<summary>Deploy to Cloudflare Pages (free)</summary>
 
-| Setting | Values |
-| --- | --- |
-| `show` | Comma-separated: `avatar` `name` `handle` `bio` `location` `followers` `following` `stars` `repos` `streak` `calendar` `months` `weekdays` `total` `legend` `animate` `background` |
-| `period` | `6m`, `year` (this year so far), or a past year such as `2024` (GitHub only). Default: last 12 months |
-| `theme` | `light` or `dark`. Default: the visitor's own |
-| `color` | Six-digit hex without `#` |
-| `start` | `mon`. Default: Sunday |
-| `font` | `sans`, `serif` or `mono`. Default: the device's own |
-| `size` | Squares, `1` to `3`. At `1` (the default) every week fits the card; bigger ones scroll sideways, starting at the newest |
-| `radius` | Square corners, `0` to `5`. `5` is a circle |
-| `card` `text` | Card corner radius and text size, in pixels |
+1. Fork this repository.
+2. In Cloudflare, go to **Workers & Pages > Create application**, continue to Pages, and import your fork.
+3. Leave **Build command** empty and set **Build output directory** to `public`.
+4. Add a `GITHUB_TOKEN` variable: a [GitHub token](https://github.com/settings/personal-access-tokens/new) with no extra
+   permissions. It's optional, but without it followers, stars and repositories can go missing when the site is busy.
+5. Select **Save and Deploy**.
 
-The card is as wide as its iframe. Pages that support
-[iframe-resizer](https://github.com/davidjbradshaw/iframe-resizer) get the card's exact height automatically.
+</details>
 
-## What each site gives
+## Card options
+
+The editor writes these for you.
+
+<details>
+<summary>See all options</summary>
+
+To build a card address by hand, start with `/embed/github/<handle>` or
+`/embed/gitlab/<handle>` and add any of them, for example `?theme=dark&color=8957e5`.
+
+| Option | Values | Default |
+| --- | --- | --- |
+| `show` | A comma-separated list of parts (below) | All except `bio`, `location`, `following` and `weekdays` |
+| `period` | `12m`, `6m`, `year` (this year), or a past year such as `2024` (GitHub only) | `12m` |
+| `theme` | `auto`, `light`, `dark` | `auto` |
+| `color` | A hex color without `#` | `2da44e` |
+| `start` | `sun`, `mon` | `sun` |
+| `font` | `default`, `sans`, `serif`, `mono` | `default` |
+| `size` | `1` to `3`. At `1` the whole period fits; larger squares scroll sideways | `1` |
+| `radius` | Square corners, from `0` to `5` (a circle) | `2` |
+| `card` | Card corners, `0` to `24` pixels | `12` |
+| `text` | Text size, `9` to `16` pixels | `12` |
+
+Parts for `show`: `avatar`, `name`, `handle`, `bio`, `location`, `followers`, `following`, `stars`, `repos`, `streak`,
+`calendar`, `months`, `weekdays`, `total`, `legend`, `animate`, `background`.
+
+The card fills the width of its iframe. On sites that use
+[iframe-resizer](https://github.com/davidjbradshaw/iframe-resizer), the height adjusts by itself.
+
+</details>
+
+## Where the data comes from
+
+Git Yard only reads public data.
 
 | | GitHub | GitLab |
 | --- | --- | --- |
 | Calendar | Any year | Last 12 months |
-| Stars, repositories | Yes (top 100 repositories) | Yes (top 100 projects) |
-| Followers, following, bio, location | Yes | No, GitLab requires a login |
+| Stars | Top 100 repositories | Top 100 projects |
+| Repositories | Yes | Yes |
+| Followers, following, bio, location | Yes | No, GitLab requires a sign-in |
 
-Only public data is read. GitHub's calendar comes from the public profile page, not an official API, so it can
-break if GitHub changes that page (`parseGithubCalendar` in `src/sources.js`). GitLab can take several seconds the
-first time it's asked about a very active user.
+Private contributions count if you show them on your GitHub profile. The card catches up within an hour or two.
 
-## Host it
+## Project structure
 
-Cloudflare Pages, straight from this repository. There is no build step and nothing to install.
+| Path | What it does |
+| --- | --- |
+| `public/` | The editor. `card.js` draws the card for both the editor and the embed |
+| `src/` | Reads GitHub and GitLab, and answers card requests |
+| `functions/` | Connects `src/` to Cloudflare Pages |
+| `dev.js` | The local server |
 
-1. In Cloudflare: Workers & Pages → Create → Pages → Connect to Git, and pick this repository.
-2. Leave the build command empty and set the build output directory to `public`.
-3. Add a secret called `GITHUB_TOKEN`: a GitHub token with no permissions. Without it, GitHub allows 60 profile
-   requests an hour per server, and the follower, star and repository numbers disappear once that's used up
-   (the calendar keeps working).
+## Contributing
 
-You get a free `<project>.pages.dev` address, and can add your own domain later. Each profile is cached for an hour.
+Contributions are welcome! Saw something weird? [Open an issue](https://github.com/yuenletsgo/git-yard/issues) with the
+card's address and a screenshot. Want to fix or add something?
 
-GitHub Pages can't host this: it only serves files, and the cards need a small server to read the contribution data.
+1. Fork the repository
+2. Create a branch (`git checkout -b my-feature`)
+3. Commit your changes (`git commit -m "Add my feature"`)
+4. Push the branch (`git push origin my-feature`)
+5. Open a pull request
+
+### Development notes
+
+- Run `bun test` before you open a pull request, and check the page on a phone-sized screen
+- There are no dependencies and no build step; please keep it that way
+- `public/card.js` draws both the preview and the embed, so a change there affects every card
+- `parseGithubCalendar` in `src/sources.js` reads GitHub's public profile page, so check it first if calendars stop working
 
 ## License
 
-MIT
+[MIT](LICENSE)

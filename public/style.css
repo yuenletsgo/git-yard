@@ -1,4 +1,4 @@
-/* Colours: hex first, for browsers without oklch() or light-dark(); the same colours in OKLCH for the rest. app.js sets the --user ones. */
+/* Hex first, then the same colors in OKLCH for browsers that support it. app.js sets the --user colors. */
 :root {
   --ground: #ffffff; --panel: #ffffff; --bar: #ffffffeb; --soft: #f6f8fa;
   --well: #f0f2f4; --stage: #f5f6f7; --line: #d8dee4; --rule: #e6e9ec;
@@ -51,10 +51,9 @@ svg { display: block; fill: none; stroke: currentColor; }
 svg[fill] { fill: currentColor; stroke: none; }
 :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 
-/* A tenth of the chosen colour over the whole page. */
 body::before { content: ""; position: fixed; z-index: -2; inset: 0; background: var(--user-color); opacity: .1; pointer-events: none; }
 
-/* The page's own garden: a faint grid, with a few squares that slowly come and go. app.js draws the tiles. */
+/* Background garden. app.js draws the tiles. */
 .garden { position: fixed; z-index: -1; inset: 0; opacity: .75; pointer-events: none; }
 .empty .garden { opacity: 1; -webkit-mask: radial-gradient(ellipse 420px 260px at 50% 50%, transparent 55%, black 130%); mask: radial-gradient(ellipse 420px 260px at 50% 50%, transparent 55%, black 130%); }
 .garden i { position: absolute; inset: 0; background: var(--user-color); -webkit-mask: var(--tile); mask: var(--tile); opacity: .06; }
@@ -88,7 +87,6 @@ body::before { content: ""; position: fixed; z-index: -2; inset: 0; background: 
 
 main { padding: var(--top) max(24px, 50% - var(--page) / 2) 48px; }
 .empty :is(.workspace, .who), html:not(.empty) .start { display: none; }
-/* Before there's a handle: only this, in the middle of the screen. */
 .start { min-height: calc(100dvh - 108px - var(--top)); display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
 .start .brand-grid { --square: 16px; gap: 5px; padding: 10px; border-radius: 13px; background: var(--panel); }
 .start .brand-grid i { border-radius: 3px; }
@@ -123,7 +121,6 @@ main { padding: var(--top) max(24px, 50% - var(--page) / 2) 48px; }
 }
 .preview-stage { position: relative; min-height: 340px; padding: 60px 24px; display: grid; grid-template-columns: minmax(0, 1fr); place-items: center; background: var(--stage); }
 #preview { max-width: 100%; }
-/* Nobody by that name: a bare patch and one line. */
 .missing :is(#preview, #frame), .preview-stage:not(.missing) #missing { display: none; }
 #missing { display: grid; justify-items: center; gap: 14px; color: var(--muted); font-size: 14px; text-align: center; }
 #missing .brand-grid { --square: 12px; gap: 4px; padding: 8px; border-radius: 10px; border-style: dashed; }
@@ -146,7 +143,7 @@ main { padding: var(--top) max(24px, 50% - var(--page) / 2) 48px; }
 .reset-button { padding: 3px 0; color: var(--user-color); font-size: 12px; }
 fieldset { padding: 14px 16px; }
 fieldset + fieldset { border-top: 1px solid var(--rule); }
-/* Floated, or the browser draws the heading on top of the line above it. */
+/* Floated so it doesn't overlap the fieldset's border. */
 legend { float: left; width: 100%; margin-bottom: 9px; color: var(--muted); font-size: 12px; font-weight: 650; text-transform: uppercase; letter-spacing: .02em; }
 legend + * { clear: both; }
 .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
@@ -189,7 +186,7 @@ input[type=color]::-moz-color-swatch { border: 0; }
   .workspace { grid-template-columns: minmax(0, 1fr); }
   .preview-panel { position: static; }
 }
-/* Phones: the design's layout, with text and targets big enough for a thumb. Typing fields are 16px, or iPhones zoom the page in. */
+/* Text fields are 16px because iPhones zoom in on anything smaller. */
 @media (max-width: 560px) {
   .topbar { padding: 0 16px; }
   :root { --top: 28px; }

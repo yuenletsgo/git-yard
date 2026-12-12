@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Turn a GitHub or GitLab profile link into an embeddable contribution card.",
+  "description": "Turn a GitHub or GitLab handle into a contribution card you can embed on any site.",
   "license": "MIT",
   "packageManager": "bun@1.3.5",
   "scripts": {

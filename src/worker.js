@@ -1,11 +1,11 @@
-// /embed/<source>/<user>?options → the card, as a page to put in an <iframe>
-// /api/<source>/<user>?period=   → the same data as JSON, for the configurator
+// /embed/<source>/<user>?options → the card, as a page for an <iframe>
+// /api/<source>/<user>?period=   → the same data as JSON
 import { load, NotFound } from "./sources.js";
 import { parseOptions, renderPage, USERNAME } from "../public/card.js";
 
-/** One profile's data, kept for an hour so a popular card doesn't ask GitHub on every view. */
+/** Keeps each profile for an hour, so a popular card doesn't ask GitHub on every view. */
 async function cached(source, user, year, env, ctx) {
-  // Only exists on Cloudflare. Works on *.pages.dev and on custom domains.
+  // Only exists on Cloudflare.
   const store = globalThis.caches?.default;
   const key = `https://git-yard.cache/${source}/${user.toLowerCase()}/${year ?? "last"}`;
   const hit = await store?.match(key);
@@ -22,7 +22,7 @@ export default {
     if (!kind) return new Response("Not found", { status: 404 });
 
     const options = parseOptions(url.searchParams);
-    const year = source === "github" ? Number(options.period) || null : null; // GitLab only has the last 12 months
+    const year = source === "github" ? Number(options.period) || null : null;
     let data = null, error = null, status = 200;
     try {
       if (!USERNAME[source].test(user)) throw new NotFound("That isn't a valid username");

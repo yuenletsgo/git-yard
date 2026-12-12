@@ -11,22 +11,22 @@ const PALETTES = [
 ];
 const SWITCHES = PARTS.filter(([key]) => key !== "calendar");
 
-const paint = CSS.supports(MODERN) ? oklch : (hex, alpha = 1) => hex + Math.round(alpha * 255).toString(16).padStart(2, "0"); // OKLCH, or hex for older browsers
+const paint = CSS.supports(MODERN) ? oklch : (hex, alpha = 1) => hex + Math.round(alpha * 255).toString(16).padStart(2, "0");
 const NAMES = { github: "GitHub", gitlab: "GitLab" };
 
-// This page's address holds the profile and every setting (?user=github/name&theme=dark…), so a reload keeps them.
+// The URL holds the profile and every setting (?user=github/name&theme=dark…), so reloading or sharing keeps them.
 const params = new URLSearchParams(location.search);
 const linked = parseTarget((params.get("user") ?? "").replace(/^(github|gitlab)\//, "$1.com/"));
 let options = parseOptions(params);
-let frame = ["680", ""].includes(params.get("frame")) ? params.get("frame") : "448"; // the embed's width in pixels, "" = all the space there is
+let frame = ["680", ""].includes(params.get("frame")) ? params.get("frame") : "448"; // embed width in pixels, "" = full width
 let site = linked?.source ?? "github";
 let user = linked?.user ?? "";
-let data = null; // the profile on screen; null = the start screen, or nobody by that name
-let shown = false; // has any card been on screen yet
-let loaded = options.period; // the period `data` was loaded for
-let latest = 0; // which request the page is waiting for: a slow older one must not win
+let data = null; // null on the start screen and when the profile wasn't found
+let shown = false;
+let loaded = options.period; // the period `data` belongs to
+let latest = 0; // the newest request; answers to older ones are ignored
 
-// Draw into a shadow root, so this page's styles and the card's can't touch each other.
+// A shadow root keeps the page's styles and the card's apart.
 const shadow = $("preview").attachShadow({ mode: "open" });
 shadow.innerHTML = `<div class="card"></div>`;
 const card = shadow.firstChild;
@@ -38,8 +38,8 @@ $("palettes").innerHTML = PALETTES.map(([name, color, tones]) => `<button type="
 $("sizes").innerHTML = SIZES.map(([key, label, , min, max, step]) => `<div class="range-row"><label for="${key}">${label}</label><input type="range" id="${key}" name="${key}" min="${min}" max="${max}" step="${step}"><output for="${key}"></output></div>`).join("");
 const sizeText = { size: (v) => (v === 1 ? "Fit" : `${v}×`), radius: (v) => `${v * 10}%` };
 
-// The page's background garden: one tile with every square, then a few with scattered ones that fade in and out.
-// Each tile repeats at its own size and speed, so no pattern shows.
+// Background garden: a full grid, plus layers of scattered squares that fade in and out.
+// Every layer has its own size and speed, so the repetition doesn't show.
 const tile = (cols, rows, share) => {
   const squares = Array.from({ length: cols * rows }, (_, i) => (Math.random() < share ? `<rect x="${(i % cols) * 18 + 2}" y="${Math.floor(i / cols) * 18 + 2}" width="14" height="14" rx="3"/>` : ""));
   return `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${cols * 18}" height="${rows * 18}">${squares.join("")}</svg>`)}")`;
@@ -53,13 +53,12 @@ form.elements.font.innerHTML = FONTS.map(([key, label]) => `<option value="${key
 const press = (box, on) => { for (const b of $(box).querySelectorAll("button")) b.setAttribute("aria-pressed", on(b.value)); };
 const cardUrl = () => `${location.origin}/embed/${data.source}/${data.user}${toQuery(options)}`;
 
-/** Makes the whole page match the settings and the profile. */
 function draw() {
   press("site", (v) => v === site);
   document.querySelector("[data-site]").textContent = NAMES[site];
   press("parts", (v) => options.show.has(v));
   for (const b of $("parts").children) {
-    b.disabled = !!data && b.value in data && data[b.value] == null; // GitLab keeps followers private, or there's no bio
+    b.disabled = !!data && b.value in data && data[b.value] == null;
     b.title = b.disabled ? "Not available for this profile" : "";
   }
   press("palettes", (v) => v === options.color);
@@ -73,7 +72,7 @@ function draw() {
   const page = document.documentElement.style;
   page.setProperty("--user-color", paint(options.color));
   page.setProperty("--user-glow", paint(options.color, 0.48));
-  page.setProperty("--on-color", paint(toLch(options.color)[0] > 0.75 ? "#1f2328" : "#ffffff")); // readable on pale colours
+  page.setProperty("--on-color", paint(toLch(options.color)[0] > 0.75 ? "#1f2328" : "#ffffff"));
   press("platform", (v) => v === site);
   $("whoUser").textContent = user;
   if (!data) return;
@@ -86,29 +85,28 @@ function draw() {
 
 function writeCode() {
   if (!data) return;
-  // On a small screen the preview is narrower than the embed will be, so measure at the real width.
+  // On small screens the preview is narrower than the embed, so measure the height at the embed's width.
   $("preview").style.maxWidth = frame ? "none" : "";
   const height = Math.ceil(card.getBoundingClientRect().height);
   $("preview").style.maxWidth = "";
   $("code").textContent = `<iframe src="${cardUrl().replace(/&/g, "&amp;")}" title="${data.user}'s contributions" width="${frame || "100%"}" height="${height}" style="border:0;max-width:100%;color-scheme:light" loading="lazy"></iframe>`;
 }
-new ResizeObserver(writeCode).observe(card); // the code's height follows the preview's
+new ResizeObserver(writeCode).observe(card);
 
 function showPeriods() {
   const now = new Date().getFullYear();
-  // GitLab only gives the last 12 months, so past years are for GitHub.
+  // GitLab only provides the last 12 months.
   const years = data?.source === "github" ? Array.from({ length: now - (data.since ?? now) }, (_, i) => String(now - 1 - i)) : [];
   if (Number(options.period) && !years.includes(options.period)) options.period = "12m";
   form.elements.period.innerHTML = `<option value="12m">Last 12 months</option><option value="year">This year</option><option value="6m">Last 6 months</option>${years.map((y) => `<option>${y}</option>`).join("")}`;
 }
 
-/** Moves between the start screen and the whole page. */
 function showStart(on) {
   const page = document.documentElement.classList;
   if (page.contains("empty") === on) return;
   const change = () => {
     page.toggle("empty", on);
-    if (on && matchMedia("(hover: hover)").matches) $("handle").focus(); // on phones this would pop the keyboard up
+    if (on && matchMedia("(hover: hover)").matches) $("handle").focus(); // would open the keyboard on phones
   };
   document.startViewTransition ? document.startViewTransition(change) : change();
 }
@@ -118,7 +116,7 @@ function setStatus(text, live = false) {
   $("status").classList.toggle("live", live);
 }
 
-/** Shows a message where the card would be; no message = the card is back. */
+/** Shows a message in place of the card, or the card again if there's no message. */
 function showMissing(message = "") {
   $("missing").querySelector("p").textContent = message;
   $("missing").parentElement.classList.toggle("missing", !!message);
@@ -126,7 +124,6 @@ function showMissing(message = "") {
   if (message) $("code").textContent = "";
 }
 
-/** Loads `user` on `site` and shows the card. */
 async function load() {
   const mine = ++latest;
   $("message").textContent = "Loading…";
@@ -138,17 +135,17 @@ async function load() {
   if (answer.error) {
     $("message").textContent = answer.error;
     if (data && data.source === site && data.user.toLowerCase() === user.toLowerCase()) {
-      options.period = loaded; // a year that didn't load: keep showing what's there
+      options.period = loaded; // keep the card that's already showing
       setStatus(answer.error);
     } else {
       data = null;
       setStatus("");
       showMissing(answer.error);
-      if (!shown) showStart(true); // a link to someone who isn't there
+      if (!shown) showStart(true);
     }
     return draw();
   }
-  if (started) history.pushState(null, "", location.href); // so Back returns to the start screen
+  if (started) history.pushState(null, "", location.href); // lets Back return to the start screen
   data = answer;
   user = data.user;
   shown = true;
@@ -161,7 +158,6 @@ async function load() {
   showStart(false);
 }
 
-// --- Start screen: a handle, or a pasted github.com / gitlab.com link ---
 $("account").addEventListener("submit", (e) => {
   e.preventDefault();
   const text = $("handle").value;
@@ -181,7 +177,6 @@ $("site").addEventListener("click", (e) => {
   $("message").textContent = "";
   draw();
 });
-// The same handle on the other site.
 $("platform").addEventListener("click", (e) => {
   const button = e.target.closest("button");
   if (!button || button.value === site) return;
@@ -189,7 +184,6 @@ $("platform").addEventListener("click", (e) => {
   press("platform", (v) => v === site);
   load();
 });
-// Starting over keeps the styling you chose.
 $("home").addEventListener("click", (e) => {
   if (e.metaKey || e.ctrlKey || e.shiftKey) return;
   e.preventDefault();
@@ -209,14 +203,13 @@ $("frame").addEventListener("click", (e) => {
   if (button) { frame = button.value; draw(); }
 });
 
-// --- Settings ---
 form.addEventListener("submit", (e) => e.preventDefault());
 form.addEventListener("input", (e) => {
   const { name, value, type } = e.target;
-  if (!name) return; // the hex field waits until you leave it
+  if (!name) return; // the hex field is handled on blur
   const before = options.period;
   options[name] = type === "range" ? Number(value) : value;
-  if (name === "period" && (Number(value) || Number(before))) load(); // a past year has its own data
+  if (name === "period" && (Number(value) || Number(before))) load(); // past years are loaded separately
   else draw();
 });
 $("hex").addEventListener("change", (e) => {
@@ -243,17 +236,15 @@ $("reset").addEventListener("click", () => {
   else draw();
 });
 
-// --- Page theme: Light, Dark or the device's own ---
 const showTheme = () => press("pageTheme", (v) => v === document.documentElement.style.colorScheme);
 $("pageTheme").addEventListener("click", (e) => {
   const button = e.target.closest("button");
   if (!button) return;
-  setTheme(button.value); // in index.html
+  setTheme(button.value); // defined in index.html
   try { localStorage.theme = button.value; } catch {}
   showTheme();
 });
 
-// --- Copy ---
 for (const button of COPIES) {
   const [icon, label] = [button.querySelector("use"), button.querySelector("span")];
   const idle = label.textContent;
@@ -264,7 +255,7 @@ for (const button of COPIES) {
     try {
       await navigator.clipboard.writeText(text);
     } catch {
-      // Clipboard blocked: show the text selected, ready for a manual copy.
+      // The clipboard is blocked: select the text for a manual copy.
       $("code").textContent = text;
       getSelection().selectAllChildren($("code"));
       copied = document.execCommand("copy");
@@ -285,6 +276,6 @@ if (linked) {
   $("handle").value = linked.user;
   load();
 } else {
-  document.documentElement.classList.add("empty"); // an address with a broken ?user=
+  document.documentElement.classList.add("empty");
   if (matchMedia("(hover: hover)").matches) $("handle").focus();
 }

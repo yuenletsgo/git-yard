@@ -1,4 +1,4 @@
-// Local server: the same worker that runs on Cloudflare, plus the files in public/.
+// Local server: the Cloudflare worker plus the files in public/.
 import worker from "./src/worker.js";
 
 const server = Bun.serve({

@@ -1,5 +1,4 @@
-// Tells the page around the iframe how tall the card is, using the iframe-resizer protocol (a common standard).
-// Pages that don't speak it ignore this and use the height in the embed code.
+// Sends the card's height to the surrounding page, using the iframe-resizer protocol.
 const PREFIX = "[iFrameSizer]";
 const card = document.querySelector(".card");
 let id;
