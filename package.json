@@ -1,0 +1,13 @@
+{
+  "name": "git-embed",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Turn a GitHub or GitLab profile link into an embeddable contribution card.",
+  "license": "MIT",
+  "packageManager": "bun@1.3.5",
+  "scripts": {
+    "dev": "bun --watch dev.js",
+    "test": "bun test"
+  }
+}
