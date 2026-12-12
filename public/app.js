@@ -278,6 +278,9 @@ for (const button of COPIES) {
 
 let seen;
 try { seen = localStorage.cookies; } catch {}
+// Kartoffel wears his Christmas tree from December 1 through New Year's Day, every year, by the visitor's own clock.
+const today = new Date();
+$("cat").classList.toggle("xmas", today.getMonth() === 11 || (today.getMonth() === 0 && today.getDate() === 1));
 $("cookies").hidden = !!seen;
 $("cookiesOk").addEventListener("click", () => {
   $("cookies").hidden = true;

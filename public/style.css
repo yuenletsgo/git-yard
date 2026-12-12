@@ -212,6 +212,7 @@ input[type=color]::-moz-color-swatch { border: 0; }
   position: absolute; left: 0; bottom: 16px; width: 72px; aspect-ratio: 9 / 11; box-sizing: content-box; background: url(/kartoffel.webp) 0 0 / 100% 2200% padding-box; animation: knead .88s steps(22, jump-none) infinite alternate; border: 4px solid #ffffff66; border-radius: 10px;
   transform: rotate(-12.5deg); transform-origin: 50% 50%; transition: transform .45s cubic-bezier(.34, 1.7, .64, 1);
 }
+.cat.xmas i { background-image: url(/kartoffel-xmas.webp); }
 @keyframes knead { to { background-position: 0 100%; } }
 .cat:is(:hover, :focus-visible, .hi) i { transform: translateY(-8px) rotate(-5deg) scale(1.2); }
 .bubble {
