@@ -71,7 +71,7 @@ export const PARTS = [
 export const SIZES = [
   ["size", "Square size", 1, 1, 3, 0.1], // 1 = the whole period fits; larger scrolls sideways
   ["radius", "Square radius", 2, 0, 5, 1], // in tenths of a square, so 5 is a circle
-  ["card", "Card radius", 12, 0, 24, 1],
+  ["card", "Card radius", 16, 0, 24, 1],
   ["text", "Text size", 12, 9, 16, 1],
 ];
 
@@ -244,7 +244,7 @@ ${[1, 2, 3, 4].map((l) => `.card i[data-l="${l}"] { background: var(--l${l}); }`
   --side: ${show.has("weekdays") ? "calc(var(--size) * .78 + 6px)" : "0px"};
   --pitch: calc(min(24px, (100cqi - var(--side)) / var(--weeks)) * ${size});
   --cell: calc(var(--pitch) * .77); --gap: calc(var(--pitch) * .23); --round: calc(var(--cell) * ${options.radius / 10});
-  --month: calc(var(--size) * .9 + 6px); display: flex; gap: 6px; margin-top: 14px; font-size: .78em; font-weight: 500; line-height: 1.3; }
+  --month: calc(var(--size) * .9 + 6px); display: flex; gap: 6px; margin-top: 12px; font-size: .78em; font-weight: 500; line-height: 1.3; }
 .card .weekdays, .card .week { display: flex; flex-direction: column; gap: var(--gap); flex: none; }
 .card .weekdays { width: 1em; }
 .card .weekdays span:not(.month) { height: var(--cell); display: flex; align-items: center; }
@@ -255,7 +255,7 @@ ${[1, 2, 3, 4].map((l) => `.card i[data-l="${l}"] { background: var(--l${l}); }`
 }
 @container (max-width: ${Math.round((options.text * 30) / size)}px) { .card .extra { visibility: hidden; } } /* narrow cards name every other month */
 .card .week { width: var(--cell); }
-.card footer { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 1.2em; margin-top: 10px; }
+.card footer { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 1.2em; margin-top: 9px; }
 .card .legend { --cell: 9px; display: flex; align-items: center; gap: 3px; margin-left: auto; font-size: .85em; }
 .card .legend i { --round: 2px; }
 @media (prefers-reduced-motion: no-preference) { .card .animated i:not([data-l="0"]) { animation: glimmer 4.8s ease-in-out infinite; } }

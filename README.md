@@ -22,7 +22,7 @@ The code looks like this:
 
 ```html
 <iframe src="https://YOUR-DOMAIN/embed/github/octocat" title="octocat's contributions"
-  width="448" height="219" style="border:0;max-width:100%;color-scheme:light" loading="lazy"></iframe>
+  width="448" height="216" style="border:0;max-width:100%;color-scheme:light" loading="lazy"></iframe>
 ```
 
 ## Run it locally
@@ -68,7 +68,7 @@ To build a card address by hand, start with `/embed/github/<handle>` or
 | `font` | `default`, `sans`, `serif`, `mono` | `default` |
 | `size` | `1` to `3`. At `1` the whole period fits; larger squares scroll sideways | `1` |
 | `radius` | Square corners, from `0` to `5` (a circle) | `2` |
-| `card` | Card corners, `0` to `24` pixels | `12` |
+| `card` | Card corners, `0` to `24` pixels | `16` |
 | `text` | Text size, `9` to `16` pixels | `12` |
 
 Parts for `show`: `avatar`, `name`, `handle`, `bio`, `location`, `followers`, `following`, `stars`, `repos`, `streak`,
