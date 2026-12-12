@@ -2,11 +2,23 @@
 // so both always look the same.
 
 export const USERNAME = { github: /^[a-z\d][a-z\d-]{0,38}$/i, gitlab: /^[a-z\d_][\w.-]{0,254}$/i };
-export const BRAND = { github: "#2da44e", gitlab: "#fc6d26" };
+export const ICON = {
+  github: `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .7a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2.23c-3.22.7-3.9-1.37-3.9-1.37-.53-1.34-1.29-1.7-1.29-1.7-1.05-.72.08-.7.08-.7 1.16.08 1.78 1.2 1.78 1.2 1.04 1.77 2.71 1.26 3.38.96.1-.75.4-1.26.74-1.55-2.57-.3-5.27-1.29-5.27-5.69 0-1.26.45-2.29 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.16 1.18A10.9 10.9 0 0 1 12 6.13a11 11 0 0 1 2.88.38c2.19-1.49 3.15-1.18 3.15-1.18.63 1.59.23 2.76.11 3.05.74.8 1.19 1.83 1.19 3.09 0 4.41-2.71 5.39-5.29 5.68.42.36.79 1.06.79 2.14v3.26c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .7Z"/></svg>`,
+  gitlab: `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="m22.64 14.05-1.3-4a.64.64 0 0 0-.02-.07L18.7 1.9a1.08 1.08 0 0 0-2.06 0l-2.5 7.7H9.86l-2.5-7.7a1.08 1.08 0 0 0-2.06 0L2.68 9.98l-.02.07-1.3 4a1.8 1.8 0 0 0 .65 2.01l9.66 7.02a.55.55 0 0 0 .66 0l9.66-7.02a1.8 1.8 0 0 0 .65-2.01ZM12 21.2 4.19 15.52l5.67-4.12h4.28l5.67 4.12L12 21.2Z"/></svg>`,
+};
+export const COLOR = "#2da44e";
+
+/** Fonts every device already has: [key, label, CSS]. */
+export const FONTS = [
+  ["default", "Platform default", `-apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif`],
+  ["sans", "Clean sans", "Arial, Helvetica, sans-serif"],
+  ["serif", "Classic serif", `Georgia, "Times New Roman", serif`],
+  ["mono", "Developer mono", "ui-monospace, SFMono-Regular, Menlo, monospace"],
+];
 
 /** Everything that can be switched on or off: [key, label, shown by default]. */
 export const PARTS = [
-  ["avatar", "Photo", true],
+  ["avatar", "Avatar", true],
   ["name", "Name", true],
   ["handle", "Handle", true],
   ["bio", "Bio", false],
@@ -21,27 +33,31 @@ export const PARTS = [
   ["weekdays", "Weekdays", true],
   ["total", "Total", true],
   ["legend", "Legend", true],
+  ["animate", "Animate", true],
   ["background", "Background", true],
 ];
 
 /** Number options: [key, label, default, min, max]. */
 export const SIZES = [
-  ["size", "Square size", 11, 6, 20],
-  ["gap", "Spacing", 3, 0, 8],
-  ["radius", "Roundness", 2, 0, 10],
-  ["font", "Text size", 13, 10, 20],
+  ["size", "Square size", 10, 6, 14],
+  ["gap", "Gap", 3, 1, 7],
+  ["radius", "Square radius", 2, 0, 7],
+  ["card", "Card radius", 12, 0, 24],
+  ["text", "Text size", 12, 9, 16],
 ];
 
 const defaultShow = PARTS.filter((p) => p[2]).map((p) => p[0]);
 
 /** Address settings → options. Anything missing or invalid becomes its default. */
 export function parseOptions(params) {
-  const year = Number(params.get("year"));
+  const period = params.get("period") ?? "";
   const options = {
     show: new Set(params.has("show") ? params.get("show").split(",").filter((k) => PARTS.some((p) => p[0] === k)) : defaultShow),
-    year: Number.isInteger(year) && year >= 2005 && year <= new Date().getUTCFullYear() ? year : null, // null = last 12 months
+    // "12m", "6m", "year" (this one so far), or a past year such as "2024"
+    period: /^(6m|year)$/.test(period) || (/^20\d\d$/.test(period) && period >= 2005 && period <= new Date().getUTCFullYear()) ? period : "12m",
+    font: FONTS.some((f) => f[0] === params.get("font")) ? params.get("font") : "default",
     theme: ["light", "dark"].includes(params.get("theme")) ? params.get("theme") : "auto",
-    color: /^[\da-f]{6}$/i.test(params.get("color") ?? "") ? `#${params.get("color").toLowerCase()}` : null, // null = the site's own colour
+    color: /^[\da-f]{6}$/i.test(params.get("color") ?? "") ? `#${params.get("color").toLowerCase()}` : COLOR,
     start: params.get("start") === "mon" ? "mon" : "sun",
   };
   for (const [key, , def, min, max] of SIZES) {
@@ -56,19 +72,28 @@ export function toQuery(options) {
   const q = [];
   const show = PARTS.map((p) => p[0]).filter((k) => options.show.has(k));
   if (show.join() !== defaultShow.join()) q.push(`show=${show.join()}`);
-  if (options.year) q.push(`year=${options.year}`);
+  if (options.period !== "12m") q.push(`period=${options.period}`);
   if (options.theme !== "auto") q.push(`theme=${options.theme}`);
-  if (options.color) q.push(`color=${options.color.slice(1)}`);
+  if (options.color !== COLOR) q.push(`color=${options.color.slice(1)}`);
+  if (options.font !== "default") q.push(`font=${options.font}`);
   if (options.start !== "sun") q.push(`start=${options.start}`);
   for (const [key, , def] of SIZES) if (options[key] !== def) q.push(`${key}=${options[key]}`);
   return q.length ? `?${q.join("&")}` : "";
 }
 
-/** "https://github.com/someone/repo", "gitlab.com/someone", "@someone" or "someone" → { source, user }, or null. */
-export function parseTarget(text) {
-  const [, host, name] = text.match(/(github|gitlab)\.com\/(?:users\/)?@?([\w.-]+)/i) ?? [, "github", text.trim().replace(/^@/, "")];
+/** "https://github.com/someone/repo", "gitlab.com/someone", "@someone" or "someone" → { source, user }, or null.
+ *  A bare name belongs to `site`. */
+export function parseTarget(text, site = "github") {
+  const [, host, name] = text.match(/(github|gitlab)\.com\/(?:users\/)?@?([\w.-]+)/i) ?? [, site, text.trim().replace(/^@/, "")];
   const source = host.toLowerCase();
   return USERNAME[source].test(name) ? { source, user: name } : null;
+}
+
+/** The part of the loaded days that a period covers. Past years are loaded as just that year already. */
+export function daysIn(days, period) {
+  if (period === "6m") return days.slice(-182);
+  if (period === "year") return days.filter((d) => d.date.slice(0, 4) === days.at(-1).date.slice(0, 4));
+  return days;
 }
 
 export function longestStreak(days) {
@@ -104,50 +129,51 @@ function calendar(days, options) {
     `<div class="week">${show.has("months") ? `<span class="month">${labels.has(i) ? monthName.format(new Date(week[0].date)) : ""}</span>` : ""}${week
       .map(
         (d, n) =>
-          `<i data-l="${d.level}"${n === 0 && i === 0 ? ` style="margin-top:calc(${row(d.date)}*(var(--cell) + var(--gap)))"` : ""} title="${d.count ? full.format(d.count) : "No"} ${plural(d.count, "contribution")} on ${longDate.format(new Date(d.date))}"></i>`,
+          `<i data-l="${d.level}" style="${n === 0 && i === 0 ? `margin-top:calc(${row(d.date)}*(var(--cell) + var(--gap)));` : ""}${d.level && show.has("animate") ? `animation-delay:${((i * 7 + n) % 17) * 110}ms` : ""}" title="${d.count ? full.format(d.count) : "No"} ${plural(d.count, "contribution")} on ${longDate.format(new Date(d.date))}"></i>`,
       )
       .join("")}</div>`;
 
   const weekdays = Array.from({ length: 7 }, (_, r) => ["", "Mon", "", "Wed", "", "Fri", ""][(r + first) % 7]);
-  // Newest week first, laid out right to left: weeks that don't fit wrap onto a hidden line, so a narrow card
-  // keeps the most recent ones, whole.
-  return `<div class="calendar" style="--weeks:${weeks.length}">${
+  // Newest week first, laid out right to left: a card too narrow for every week scrolls sideways, starting at the newest.
+  return `<div class="calendar${show.has("animate") ? " animated" : ""}" style="--weeks:${weeks.length}">${
     show.has("weekdays") ? `<div class="weekdays">${show.has("months") ? `<span class="month"></span>` : ""}${weekdays.map((d) => `<span>${d}</span>`).join("")}</div>` : ""
   }<div class="weeks" role="img" aria-label="Contribution calendar">${weeks.map(column).reverse().join("")}</div></div>`;
 }
 
-function body(data, options) {
+function body(data, days, options) {
   const { show } = options;
   const on = (key) => show.has(key) && data[key] != null && data[key] !== "";
-  const link = (html, cls) => `<a class="${cls}" href="${esc(data.url)}" target="_blank" rel="noopener">${html}</a>`;
+  const link = (html, attrs) => `<a ${attrs} href="${esc(data.url)}" target="_blank" rel="noopener">${html}</a>`;
 
-  const title = show.has("name") ? link(esc(data.name || data.user), "name") : "";
-  const handle = show.has("handle") ? link(esc(`${data.source}.com/${data.user}`), "muted") : "";
-  const avatar = show.has("avatar") ? `<img src="${esc(data.avatar)}" alt="" width="44" height="44">` : "";
+  const avatar = on("avatar") ? `<img src="${esc(data.avatar)}" alt="" width="42" height="42">` : "";
+  const title = show.has("name") ? link(esc(data.name || data.user), `class="name"`) : "";
+  const handle = show.has("handle") ? link(`@${esc(data.user)}`, `class="handle"`) : "";
+  const site = data.source === "gitlab" ? "GitLab" : "GitHub";
+  const mark = link(ICON[data.source], `class="mark" title="${site}" aria-label="Open on ${site}"`);
 
-  const stat = (n, one, many) => `<span><b>${short.format(n)}</b> ${plural(n, one, many)}</span>`;
-  const streak = longestStreak(data.days);
+  const stat = (n, one, many) => `<span><b>${short.format(n)}</b>${plural(n, one, many)}</span>`;
+  const streak = longestStreak(days);
   const stats = [
     on("followers") && stat(data.followers, "follower"),
     on("following") && stat(data.following, "following", "following"),
     on("stars") && stat(data.stars, "star"),
     on("repos") && stat(data.repos, data.source === "gitlab" ? "project" : "repository", data.source === "gitlab" ? "projects" : "repositories"),
-    show.has("streak") && `<span>Longest streak <b>${streak}</b> ${plural(streak, "day")}</span>`,
+    show.has("streak") && stat(streak, "day longest streak", "days longest streak"),
   ].filter(Boolean);
 
-  const total = data.days.reduce((n, d) => n + d.count, 0);
+  const total = days.reduce((n, d) => n + d.count, 0);
   const foot = [
-    show.has("total") && `<span><b>${full.format(total)}</b> ${plural(total, "contribution")} ${options.year && data.source === "github" ? `in ${options.year}` : "in the last year"}</span>`,
-    show.has("legend") && show.has("calendar") && `<span class="legend">Less ${[0, 1, 2, 3, 4].map((l) => `<i data-l="${l}"></i>`).join("")} More</span>`,
+    show.has("total") && `<span><b>${full.format(total)}</b> ${plural(total, "contribution")}</span>`,
+    show.has("legend") && show.has("calendar") && `<span class="legend">Less${[0, 1, 2, 3, 4].map((l) => `<i data-l="${l}"></i>`).join("")}More</span>`,
   ].filter(Boolean);
 
   return [
-    (avatar || title || handle) && `<header>${avatar}<div>${title}${handle}</div></header>`,
+    `<header>${avatar}<div>${title}${handle}</div>${mark}</header>`,
     on("bio") && `<p>${esc(data.bio)}</p>`,
     on("location") && `<p class="muted">${esc(data.location)}</p>`,
-    stats.length && `<div class="row muted">${stats.join("")}</div>`,
-    show.has("calendar") && calendar(data.days, options),
-    foot.length && `<div class="row foot muted">${foot.join("")}</div>`,
+    stats.length && `<div class="stats">${stats.join("")}</div>`,
+    show.has("calendar") && calendar(days, options),
+    foot.length && `<footer>${foot.join("")}</footer>`,
   ]
     .filter(Boolean)
     .join("");
@@ -155,60 +181,67 @@ function body(data, options) {
 
 /** The card's HTML with its own styles. `error` replaces the content with a message. */
 export function renderCard(data, options, error) {
-  const scheme = options.theme === "auto" ? "light dark" : options.theme;
-  const color = options.color ?? BRAND[data?.source] ?? BRAND.github;
-  const labelled = options.show.has("weekdays");
-  // The default size shrinks (to 8px) to fit more weeks in; a size someone picked stays exactly that.
-  const smallest = options.size === SIZES[0][2] ? 8 : options.size;
+  const { show, size, gap } = options;
+  const days = error ? [] : daysIn(data.days, options.period);
+  // Shorter periods make a narrower card, so the squares stay together.
+  const weeks = show.has("calendar") && days.length ? Math.ceil(days.length / 7) + 1 : 53;
+  const widest = Math.max(420, Math.ceil(weeks * Math.max(14.9, size + gap)) + 70);
   return `<style>
 .card, .card * { box-sizing: border-box; margin: 0; }
 .card {
-  --bg: light-dark(#ffffff, #0d1117); --text: light-dark(#1f2328, #f0f6fc); --muted: light-dark(#59636e, #9198a1);
-  --empty: light-dark(#eff2f5, #1c222b); --accent: ${color}; --gap: ${options.gap}px;
-  color-scheme: ${scheme}; container-type: inline-size; display: grid; gap: 12px; padding: 16px; width: 100%;
-  color: var(--text); ${options.show.has("background") ? "background: var(--bg);" : ""}
-  font: ${options.font}px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; overflow-wrap: anywhere;
+  --text: light-dark(#1f2328, #f0f3f6); --muted: light-dark(#59636e, #c0c6cd); --empty: light-dark(#ebedf0, #30363d);
+  --accent: ${options.color}; --size: ${options.text}px; --cell: ${size}px; --gap: ${gap}px;
+  color-scheme: ${options.theme === "auto" ? "light dark" : options.theme}; container-type: inline-size; width: 100%; max-width: ${widest}px; padding: 18px;
+  border: 1px solid light-dark(#d0d7de, #444c56); border-radius: ${options.card}px; color: var(--text);
+  ${show.has("background") ? "background: light-dark(#ffffff, #22272e);" : ""}
+  font: var(--size)/1.5 ${FONTS.find((f) => f[0] === options.font)[2]}; overflow-wrap: anywhere; text-align: left;
+  -webkit-font-smoothing: antialiased; -webkit-text-size-adjust: 100%;
 }
 .card a { color: inherit; text-decoration: none; display: block; }
 .card a:hover { text-decoration: underline; }
 .card a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 2px; }
-.card header { display: flex; align-items: center; gap: 12px; }
+.card p { margin-top: 10px; }
+.card b { color: var(--text); font-weight: 700; font-variant-numeric: tabular-nums; }
+.card header { position: relative; display: flex; align-items: center; min-height: 42px; padding-right: 30px; }
 .card header > div { min-width: 0; }
-.card img { border-radius: 50%; flex: none; background: var(--empty); }
-.card .name { font-size: 1.25em; font-weight: 600; line-height: 1.25; }
-.card .muted { color: var(--muted); }
-.card b { color: var(--text); font-weight: 600; font-variant-numeric: tabular-nums; }
-.card .row { display: flex; flex-wrap: wrap; gap: 4px 16px; }
-.card .foot { justify-content: space-between; }
+.card img { flex: none; margin: 0 16px 0 48px; border-radius: 50%; object-fit: cover; background: var(--empty); }
+.card .name { margin-bottom: 4px; font-size: 1.3em; font-weight: 650; line-height: 1.25; }
+.card .handle { font-size: .92em; font-weight: 450; }
+.card .handle, .card .muted, .card .stats, .card .calendar, .card footer, .card .mark { color: var(--muted); }
+.card .mark { position: absolute; top: 0; right: 0; }
+.card .mark svg { display: block; width: 20px; height: 20px; }
+.card .stats { display: flex; flex-wrap: wrap; gap: 10px 30px; margin-top: 15px; font-size: .83em; }
+.card .stats b { display: block; margin-bottom: 3px; font-size: 1.3em; line-height: 1; }
 .card i { display: block; width: var(--cell); height: var(--cell); border-radius: ${options.radius}px; background: var(--empty); flex: none; }
-.card i[data-l="1"] { background: color-mix(in srgb, var(--accent) 35%, var(--empty)); }
-.card i[data-l="2"] { background: color-mix(in srgb, var(--accent) 60%, var(--empty)); }
-.card i[data-l="3"] { background: color-mix(in srgb, var(--accent) 80%, var(--empty)); }
-.card i[data-l="4"] { background: var(--accent); }
-.card .calendar, .card .legend {
-  --side: ${labelled ? "2.6em" : "0px"};
-  --cell: clamp(${smallest}px, (100cqi - var(--side)) / var(--weeks, 1) - var(--gap), ${options.size}px);
-}
-.card .calendar { display: flex; font-size: .85em; line-height: 1; color: var(--muted); }
+${[1, 2, 3, 4].map((l) => `.card i[data-l="${l}"] { background: color-mix(in srgb, var(--accent) ${44 + l * 14}%, white); }`).join("\n")}
+.card .calendar { --month: calc(var(--size) * .9 + 6px); display: flex; gap: 8px; margin-top: 16px; font-size: .68em; font-weight: 500; line-height: 1.3; }
 .card .weekdays, .card .week { display: flex; flex-direction: column; gap: var(--gap); flex: none; }
-.card .weekdays { width: var(--side); }
+.card .weekdays { width: 24px; font-size: .91em; }
 .card .weekdays span:not(.month) { height: var(--cell); display: flex; align-items: center; white-space: nowrap; }
-.card .month { height: 1.2em; white-space: nowrap; width: 0; }
+.card .month { height: calc(var(--month) - var(--gap)); white-space: nowrap; width: 0; }
 .card .weeks {
-  display: flex; flex-flow: row-reverse wrap; align-content: flex-start; gap: 60px var(--gap); min-width: 0; overflow: hidden;
-  height: calc(7 * var(--cell) + 6 * var(--gap)${options.show.has("months") ? " + 1.2em + var(--gap)" : ""});
+  flex: 1; min-width: 0; max-width: calc(var(--weeks) * max(16px, var(--cell) + 2 * var(--gap))); 
+  display: flex; flex-direction: row-reverse; justify-content: space-between; gap: var(--gap); overflow: auto hidden; scrollbar-width: none;
+  height: calc(7 * var(--cell) + 6 * var(--gap)${show.has("months") ? " + var(--month)" : ""});
 }
 .card .week { width: var(--cell); }
-.card .legend { --cell: ${Math.min(options.size, 12)}px; display: flex; align-items: center; gap: max(2px, var(--gap)); margin-left: auto; }
-</style>${error ? `<p class="muted">${esc(error)}</p>` : body(data, options)}`;
+.card footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 16px; margin-top: 10px; font-size: .76em; }
+.card .legend { --cell: 9px; display: flex; align-items: center; gap: 3px; margin-left: auto; }
+.card .legend i { border-radius: 2px; }
+@container (max-width: 520px) { .card .stats { column-gap: 13px; } }
+@media (prefers-reduced-motion: no-preference) { .card .animated i:not([data-l="0"]) { animation: glimmer 4.8s ease-in-out infinite; } }
+@keyframes glimmer {
+  0%, 82%, 100% { filter: none; box-shadow: none; transform: none; }
+  88% { filter: brightness(1.22); box-shadow: 0 0 7px color-mix(in srgb, var(--accent) 45%, transparent); transform: scale(1.08); }
+}
+</style>${error ? `<p class="muted" style="margin:0">${esc(error)}</p>` : body(data, days, options)}`;
 }
 
-/** A whole page holding one card: what the iframe loads. */
+/** A whole page holding one card: what the iframe loads. Only the card has a colour scheme, never the page: a page whose
+ *  scheme differs from the iframe's gets a solid background from the browser, which would show around the round corners. */
 export function renderPage(data, options, error) {
-  const scheme = options.theme === "auto" ? "light dark" : options.theme;
   return `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(error ?? `${data.name || data.user}'s contributions`)}</title>
-<style>:root { color-scheme: ${scheme}; ${options.show.has("background") ? "background: light-dark(#ffffff, #0d1117);" : ""} }
-body { margin: 0; min-height: 100vh; display: grid; align-items: center; }</style></head>
+<style>body { margin: 0; min-height: 100vh; display: grid; place-items: center; }</style></head>
 <body><div class="card">${renderCard(data, options, error)}</div><script type="module" src="/embed.js"></script></body></html>`;
 }

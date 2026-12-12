@@ -10,4 +10,4 @@ const server = Bun.serve({
     return (await file.exists()) ? new Response(file) : worker.fetch(req, process.env);
   },
 });
-console.log(`git-embed on ${server.url}`);
+console.log(`git-yard on ${server.url}`);

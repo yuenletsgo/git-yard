@@ -2,7 +2,7 @@
 // and the card leaves it out.
 
 const get = (url, token) =>
-  fetch(url, { headers: { "User-Agent": "git-embed", ...(token && { Authorization: `Bearer ${token}` }) } });
+  fetch(url, { headers: { "User-Agent": "git-yard", ...(token && { Authorization: `Bearer ${token}` }) } });
 
 const json = async (res) => (res.ok ? res.json() : null);
 const sum = (list, key) => list.reduce((n, item) => n + item[key], 0);

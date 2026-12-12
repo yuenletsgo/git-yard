@@ -1,10 +1,10 @@
-# Git Embed
+# Git Yard
 
-Paste a GitHub or GitLab profile link, choose what to show, and get a contribution card you can embed on any site.
+Type a GitHub or GitLab handle, style the card, and embed your contributions on any site.
 
 ```html
 <iframe src="https://YOUR-DOMAIN/embed/github/torvalds" title="torvalds's contributions"
-  width="100%" height="259" style="border:0;border-radius:12px" loading="lazy"></iframe>
+  width="100%" height="271" style="border:0;color-scheme:light" loading="lazy"></iframe>
 ```
 
 ## Run it
@@ -22,14 +22,16 @@ bun test
 
 | Setting | Values |
 | --- | --- |
-| `show` | Comma-separated: `avatar` `name` `handle` `bio` `location` `followers` `following` `stars` `repos` `streak` `calendar` `months` `weekdays` `total` `legend` `background` |
-| `year` | `2024` (GitHub only). Default: last 12 months |
+| `show` | Comma-separated: `avatar` `name` `handle` `bio` `location` `followers` `following` `stars` `repos` `streak` `calendar` `months` `weekdays` `total` `legend` `animate` `background` |
+| `period` | `6m`, `year` (this year so far), or a past year such as `2024` (GitHub only). Default: last 12 months |
 | `theme` | `light` or `dark`. Default: the visitor's own |
 | `color` | Six-digit hex without `#` |
 | `start` | `mon`. Default: Sunday |
-| `size` `gap` `radius` `font` | Pixels |
+| `font` | `sans`, `serif` or `mono`. Default: the device's own |
+| `size` `gap` `radius` | Squares: size, space between and corner radius, in pixels |
+| `card` `text` | Card corner radius and text size, in pixels |
 
-A narrow card shows the most recent weeks that fit. Pages that support
+A card too narrow for every week scrolls sideways, starting at the newest. Pages that support
 [iframe-resizer](https://github.com/davidjbradshaw/iframe-resizer) get the card's exact height automatically.
 
 ## What each site gives

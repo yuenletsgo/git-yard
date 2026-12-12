@@ -1,7 +1,7 @@
 import { expect, test } from "bun:test";
 import { fillGitlabCalendar, parseGithubCalendar } from "./sources.js";
 import worker from "./worker.js";
-import { longestStreak, parseOptions, parseTarget, renderCard, toQuery } from "../public/card.js";
+import { daysIn, longestStreak, parseOptions, parseTarget, renderCard, toQuery } from "../public/card.js";
 
 const options = (q = "") => parseOptions(new URLSearchParams(q));
 
@@ -32,10 +32,22 @@ test("GitLab's calendar is filled to 365 days", () => {
 });
 
 test("options survive the round trip, and bad ones become defaults", () => {
-  const q = "?show=name,calendar&year=2024&theme=dark&color=ff0088&start=mon&size=14&gap=0";
+  const q = "?show=name,calendar&period=2024&theme=dark&color=ff0088&font=mono&start=mon&size=14&gap=1";
   expect(toQuery(options(q))).toBe(q);
-  expect(toQuery(options("color=red;}&theme=x&size=abc&year=1&show="))).toBe("?show=");
-  expect(options("size=9999").size).toBe(20);
+  expect(toQuery(options("color=red;}&theme=x&size=abc&period=1&font=x&show="))).toBe("?show=");
+  expect(options("size=9999").size).toBe(14);
+});
+
+test("a bare name belongs to the chosen site, a link to its own", () => {
+  expect(parseTarget("some.one", "gitlab")).toEqual({ source: "gitlab", user: "some.one" });
+  expect(parseTarget("https://github.com/octo-cat", "gitlab").source).toBe("github");
+});
+
+test("periods cut the days", () => {
+  const days = fillGitlabCalendar({}, "2026-03-02");
+  expect(daysIn(days, "12m").length).toBe(365);
+  expect(daysIn(days, "6m").length).toBe(182);
+  expect(daysIn(days, "year").length).toBe(61);
 });
 
 test("longest streak", () => {
