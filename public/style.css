@@ -3,7 +3,7 @@
   --ground: #ffffff; --panel: #ffffff; --bar: #ffffffeb; --soft: #f6f8fa;
   --well: #f0f2f4; --stage: #f5f6f7; --line: #d8dee4; --rule: #e6e9ec;
   --edge: #d0d7de; --strong-edge: #8c959f; --text: #1f2328; --muted: #57606a;
-  --faint: #6e7781; --focus: #0969da; --shadow: #1f23281a; --rim: #00000033;
+  --faint: #6e7781; --focus: #0969da; --shadow: #1f23281a;
   --user-color: #2da44e; --user-glow: #2da44e7a; --on-color: #ffffff;
   --page: 1130px; --top: 44px;
   --mono: ui-monospace, SFMono-Regular, Menlo, monospace;
@@ -13,7 +13,7 @@
   --ground: #16181c; --panel: #202328; --bar: #202328eb; --soft: #292d33;
   --well: #292d33; --stage: #25282d; --line: #34383f; --rule: #34383f;
   --edge: #3f444c; --strong-edge: #6a727c; --text: #f0f1f2; --muted: #b7bec7;
-  --faint: #9aa3ad; --focus: #4493f8; --shadow: #0000001a; --rim: #00000033;
+  --faint: #9aa3ad; --focus: #4493f8; --shadow: #0000001a;
 }
 @supports (color: light-dark(oklch(0 0 0), oklch(1 0 0))) {
   :root, :root[data-dark] {
@@ -32,7 +32,6 @@
     --faint: light-dark(oklch(0.5651 0.0189 250.97), oklch(0.7114 0.0178 250.9));
     --focus: light-dark(oklch(0.5399 0.1906 257.48), oklch(0.6632 0.1692 255.92));
     --shadow: light-dark(oklch(0.2542 0.0111 254.04 / 0.1), oklch(0 0 0 / 0.1));
-    --rim: light-dark(oklch(0 0 0 / 0.2), oklch(0 0 0 / 0.2));
     --user-color: oklch(0.6343 0.162 148.39); --user-glow: oklch(0.6343 0.162 148.39 / 0.48); --on-color: oklch(1 0 0);
   }
 }
@@ -46,6 +45,16 @@ a { color: inherit; text-decoration: none; }
 button, input, select { font: inherit; color: inherit; background: none; border: 0; }
 button { cursor: pointer; }
 button:disabled { cursor: default; opacity: .5; }
+/* Feedback: the inset shadow darkens a button without touching its text. Hover is for mice only, it would stick on touch screens. */
+button { transition: box-shadow .15s, background-color .15s, color .15s, transform .1s; }
+button:active:not(:disabled) { transform: scale(.96); }
+@media (hover: hover) {
+  .primary:hover:not(:disabled) { box-shadow: inset 0 0 0 99px #0000001f; }
+  :is(.grid, .embed-row) button:not(.primary, :disabled):hover { background: var(--well); color: var(--text); }
+  .segmented button:hover { color: var(--text); }
+  .reset-button:hover { text-decoration: underline; text-underline-offset: 2px; }
+}
+.primary:active:not(:disabled) { box-shadow: inset 0 0 0 99px #0000003d; }
 fieldset { border: 0; min-width: 0; }
 svg { display: block; fill: none; stroke: currentColor; }
 svg[fill] { fill: currentColor; stroke: none; }
@@ -54,11 +63,11 @@ svg[fill] { fill: currentColor; stroke: none; }
 body::before { content: ""; position: fixed; z-index: -2; inset: 0; background: var(--user-color); opacity: .1; pointer-events: none; }
 
 /* Background garden. app.js draws the tiles. */
-.garden { position: fixed; z-index: -1; inset: 0; opacity: .75; pointer-events: none; }
-.empty .garden { opacity: 1; -webkit-mask: radial-gradient(ellipse 420px 260px at 50% 50%, transparent 55%, black 130%); mask: radial-gradient(ellipse 420px 260px at 50% 50%, transparent 55%, black 130%); }
+.garden { --time: 14s; --peak: .27; position: fixed; z-index: -1; inset: 0; opacity: .75; pointer-events: none; }
+.empty .garden { --time: 7s; --peak: .42; opacity: 1; -webkit-mask: radial-gradient(ellipse 420px 260px at 50% 50%, transparent 55%, black 130%); mask: radial-gradient(ellipse 420px 260px at 50% 50%, transparent 55%, black 130%); }
 .garden i { position: absolute; inset: 0; background: var(--user-color); -webkit-mask: var(--tile); mask: var(--tile); opacity: .06; }
-.garden i + i { opacity: .12; animation: garden 20s ease-in-out infinite; }
-@keyframes garden { 0%, 100% { opacity: 0; } 50% { opacity: .27; } }
+.garden i + i { opacity: .12; animation: garden var(--time) ease-in-out calc(var(--time) * var(--turn) * -1) infinite; }
+@keyframes garden { 0%, 100% { opacity: 0; } 50% { opacity: var(--peak); } }
 
 .topbar {
   position: sticky; z-index: 20; top: 0; height: 60px; padding: 0 max(24px, 50% - var(--page) / 2); display: grid; grid-template-columns: 1fr minmax(0, auto) 1fr; align-items: center; gap: 16px;
@@ -102,7 +111,7 @@ main { padding: var(--top) max(24px, 50% - var(--page) / 2) 48px; }
 .account-bar .segmented button { width: 38px; }
 .at-sign { margin-left: 13px; color: var(--faint); font: 14px var(--mono); }
 #handle { width: 100%; height: 40px; padding: 0 8px 0 3px; outline: 0; font: 13px var(--mono); }
-.primary { border: 1px solid var(--rim) !important; background: var(--user-color) !important; color: var(--on-color) !important; }
+.primary { border: 0 !important; background: var(--user-color) !important; color: var(--on-color) !important; }
 #go { width: 40px; height: 40px; display: grid; place-items: center; border-radius: 6px; }
 #go svg { width: 18px; height: 18px; }
 

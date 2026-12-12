@@ -43,13 +43,13 @@ $("sizes").innerHTML = SIZES.map(([key, label, , min, max, step]) => `<div class
 const sizeText = { size: (v) => (v === 1 ? "Fit" : `${v}×`), radius: (v) => `${v * 10}%` };
 
 // Background garden: a full grid, plus layers of scattered squares that fade in and out.
-// Every layer has its own size and speed, so the repetition doesn't show.
+// Every layer has its own size, so the repetition doesn't show, and its own turn, so some squares are always lit.
 const tile = (cols, rows, share) => {
   const squares = Array.from({ length: cols * rows }, (_, i) => (Math.random() < share ? `<rect x="${(i % cols) * 18 + 2}" y="${Math.floor(i / cols) * 18 + 2}" width="14" height="14" rx="3"/>` : ""));
   return `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${cols * 18}" height="${rows * 18}">${squares.join("")}</svg>`)}")`;
 };
-$("garden").innerHTML = [[1, 1, 1], [37, 29, 0.06], [31, 23, 0.06], [41, 19, 0.06], [29, 31, 0.06]]
-  .map(([cols, rows, share], i) => `<i style='--tile:${tile(cols, rows, share)};animation-duration:${10 + i * 3}s;animation-delay:${i * -5}s'></i>`)
+$("garden").innerHTML = [[1, 1, 1], [37, 29, 0.05], [31, 23, 0.05], [41, 19, 0.05], [29, 31, 0.05], [43, 27, 0.05], [33, 35, 0.05]]
+  .map(([cols, rows, share], i) => `<i style='--tile:${tile(cols, rows, share)};--turn:${i / 6}'></i>`)
   .join("");
 
 form.elements.font.innerHTML = FONTS.map(([key, label]) => `<option value="${key}">${label}</option>`).join("");
