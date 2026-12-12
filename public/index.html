@@ -3,8 +3,37 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Git Yard</title>
-<meta name="description" content="Put your GitHub or GitLab contributions on any site: pick a handle, style the card, copy the embed code.">
+<title>GitHub &amp; GitLab contribution graph embed | Git Yard</title>
+<meta name="description" content="Turn your GitHub or GitLab contribution graph into a free card for any website. Choose the stats, colors and size, then copy the embed code.">
+<link rel="canonical" href="https://git-yard.yuendev-s.workers.dev/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Git Yard">
+<meta property="og:url" content="https://git-yard.yuendev-s.workers.dev/">
+<meta property="og:title" content="Your GitHub contribution graph, on any site">
+<meta property="og:description" content="Turn your GitHub or GitLab contribution graph into a free card for any website. Choose the stats, colors and size, then copy the embed code.">
+<meta property="og:image" content="https://git-yard.yuendev-s.workers.dev/thumbnail.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A Git Yard card with a profile, its stats and a green contribution graph">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#202328" media="(prefers-color-scheme: dark)">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "Git Yard",
+  "url": "https://git-yard.yuendev-s.workers.dev/",
+  "description": "Turn your GitHub or GitLab contribution graph into a free card for any website. Choose the stats, colors and size, then copy the embed code.",
+  "image": "https://git-yard.yuendev-s.workers.dev/thumbnail.png",
+  "applicationCategory": "DeveloperApplication",
+  "operatingSystem": "Any",
+  "isAccessibleForFree": true,
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+  "sameAs": "https://github.com/yuenletsgo/git-yard"
+}
+</script>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><g fill='%232da44e'><rect x='1' y='1' width='6' height='6' rx='1'/><rect x='9' y='1' width='6' height='6' rx='1' opacity='.35'/><rect x='1' y='9' width='6' height='6' rx='1' opacity='.65'/><rect x='9' y='9' width='6' height='6' rx='1'/></g></svg>">
 <link rel="stylesheet" href="/style.css">
 <script>document.documentElement.classList.toggle("empty", !new URLSearchParams(location.search).get("user"))</script>
@@ -54,7 +83,7 @@
   <section class="start">
     <span class="brand-grid" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
     <h1>Generate your <span data-site>GitHub</span> contribution garden</h1>
-    <p>Style it, copy the embed, plant it on any site.</p>
+    <p>Style your contribution graph, copy the embed, plant it on any site.</p>
     <form class="account-bar" id="account">
       <div class="segmented" id="site" role="group" aria-label="Platform">
         <button type="button" value="github" aria-label="GitHub" title="GitHub" data-icon="github"></button>

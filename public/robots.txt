@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://git-yard.yuendev-s.workers.dev/sitemap.xml

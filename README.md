@@ -1,6 +1,8 @@
 # <img src="docs/icon.svg" width="26" alt="">&nbsp; Git Yard
 
-Turn a GitHub or GitLab handle into a contribution card you can embed on any site.
+Turn a GitHub or GitLab contribution graph into a card you can embed on any site.
+
+**[Open Git Yard](https://git-yard.yuendev-s.workers.dev/)**
 
 ![The Git Yard editor, with a contribution card in the preview and its settings on the right](docs/preview.png)
 
@@ -14,14 +16,14 @@ Turn a GitHub or GitLab handle into a contribution card you can embed on any sit
 
 ## Use it
 
-1. Enter a handle, or paste a profile link.
+1. Open [Git Yard](https://git-yard.yuendev-s.workers.dev/) and enter a handle, or paste a profile link.
 2. Style the card.
 3. Select **Copy embed** and paste the code into your site.
 
 The code looks like this:
 
 ```html
-<iframe src="https://YOUR-DOMAIN/embed/github/octocat" title="octocat's contributions"
+<iframe src="https://git-yard.yuendev-s.workers.dev/embed/github/octocat" title="octocat's contributions"
   width="448" height="216" style="border:0;max-width:100%;color-scheme:light" loading="lazy"></iframe>
 ```
 
@@ -42,6 +44,7 @@ bun test
 1. Fork this repository.
 2. In Cloudflare, go to **Workers & Pages > Create application**, connect GitHub, and choose your fork.
 3. Name it `git-yard`, keep the other settings as they are, and deploy.
+   Then replace `git-yard.yuendev-s.workers.dev` in `public/` with your own address.
 4. In the new Worker, go to **Settings > Variables and Secrets** and add a secret called `GITHUB_TOKEN`: a
    [GitHub token](https://github.com/settings/personal-access-tokens/new) with no extra permissions. It's optional, but
    without it followers, stars and repositories can go missing when the site is busy.

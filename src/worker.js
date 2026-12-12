@@ -20,7 +20,8 @@ export default {
       [status, error] = e instanceof NotFound ? [404, e.message] : [502, "Couldn't load this profile. Try again in a minute."];
     }
 
-    const headers = { "Cache-Control": error ? "no-store" : `public, max-age=${data.partial ? 60 : 3600}` };
+    // Search engines should list the site itself, not every card and data address.
+    const headers = { "X-Robots-Tag": "noindex", "Cache-Control": error ? "no-store" : `public, max-age=${data.partial ? 60 : 3600}` };
     if (kind === "api") return Response.json(error ? { error } : data, { status, headers });
     return new Response(renderPage(data, options, error), {
       status,
