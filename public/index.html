@@ -38,7 +38,6 @@
 <link rel="stylesheet" href="/style.css">
 <script>document.documentElement.classList.toggle("empty", !new URLSearchParams(location.search).get("user"))</script>
 <script>
-  // theme is "light", "dark" or "light dark" (follows the device). data-dark is for browsers without light-dark().
   const dark = matchMedia("(prefers-color-scheme: dark)");
   function setTheme(theme) {
     const root = document.documentElement;
@@ -51,13 +50,12 @@
   dark.addEventListener("change", () => setTheme(document.documentElement.style.colorScheme));
 </script>
 <script>
-  // Google Analytics, on the live site only. It gets the address without the profile being viewed.
   if (location.hostname === "git-yard.yuendev-s.workers.dev") {
     window.dataLayer = window.dataLayer || [];
     window.gtag = function () { dataLayer.push(arguments) };
     const ref = new URLSearchParams(location.search).get("ref");
     gtag("set", { page_location: location.origin + "/" });
-    if (ref) gtag("set", { campaign_source: ref, campaign_medium: "referral" }); // ?ref=github
+    if (ref) gtag("set", { campaign_source: ref, campaign_medium: "referral" });
     gtag("js", new Date());
     document.head.append(Object.assign(document.createElement("script"), { src: "https://www.googletagmanager.com/gtm.js?id=GTM-T4PWKDN7" }));
   }

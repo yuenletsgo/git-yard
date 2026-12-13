@@ -14,23 +14,20 @@ const SWITCHES = PARTS.filter(([key]) => key !== "calendar");
 const paint = CSS.supports(MODERN) ? oklch : (hex, alpha = 1) => hex + Math.round(alpha * 255).toString(16).padStart(2, "0");
 const NAMES = { github: "GitHub", gitlab: "GitLab" };
 
-// The URL holds the profile and every setting (?user=github/name&theme=dark…), so reloading or sharing keeps them.
 const params = new URLSearchParams(location.search);
 const linked = parseTarget((params.get("user") ?? "").replace(/^(github|gitlab)\//, "$1.com/"));
 let options = parseOptions(params);
-let frame = ["680", ""].includes(params.get("frame")) ? params.get("frame") : "448"; // embed width in pixels, "" = full width
+let frame = ["680", ""].includes(params.get("frame")) ? params.get("frame") : "448";
 let site = linked?.source ?? "github";
 let user = linked?.user ?? "";
-let data = null; // null on the start screen and when the profile wasn't found
+let data = null;
 let shown = false;
-let loaded = options.period; // the period `data` belongs to
-let latest = 0; // the newest request; answers to older ones are ignored
+let loaded = options.period;
+let latest = 0;
 
-// Analytics counts every history.replaceState() as a page view, so a slider would add dozens. The prototype's isn't watched.
 const setUrl = (method, url) => History.prototype[method].call(history, null, "", url);
 const track = (event) => window.gtag?.("event", event, { platform: data.source });
 
-// A shadow root keeps the page's styles and the card's apart.
 const shadow = $("preview").attachShadow({ mode: "open" });
 shadow.innerHTML = `<div class="card"></div>`;
 const card = shadow.firstChild;
@@ -42,8 +39,6 @@ $("palettes").innerHTML = PALETTES.map(([name, color, tones]) => `<button type="
 $("sizes").innerHTML = SIZES.map(([key, label, , min, max, step]) => `<div class="range-row"><label for="${key}">${label}</label><input type="range" id="${key}" name="${key}" min="${min}" max="${max}" step="${step}"><output for="${key}"></output></div>`).join("");
 const sizeText = { size: (v) => (v === 1 ? "Fit" : `${v}×`), radius: (v) => `${v * 10}%` };
 
-// Background garden: a full grid, plus layers of scattered squares that fade in and out.
-// Every layer has its own size, so the repetition doesn't show, and its own turn, so some squares are always lit.
 const tile = (cols, rows, share) => {
   const squares = Array.from({ length: cols * rows }, (_, i) => (Math.random() < share ? `<rect x="${(i % cols) * 18 + 2}" y="${Math.floor(i / cols) * 18 + 2}" width="14" height="14" rx="3"/>` : ""));
   return `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${cols * 18}" height="${rows * 18}">${squares.join("")}</svg>`)}")`;
@@ -89,7 +84,6 @@ function draw() {
 
 function writeCode() {
   if (!data) return;
-  // On small screens the preview is narrower than the embed, so measure the height at the embed's width.
   $("preview").style.maxWidth = frame ? "none" : "";
   const height = Math.ceil(card.getBoundingClientRect().height);
   $("preview").style.maxWidth = "";
@@ -99,7 +93,6 @@ new ResizeObserver(writeCode).observe(card);
 
 function showPeriods() {
   const now = new Date().getFullYear();
-  // GitLab only provides the last 12 months.
   const years = data?.source === "github" ? Array.from({ length: now - (data.since ?? now) }, (_, i) => String(now - 1 - i)) : [];
   if (Number(options.period) && !years.includes(options.period)) options.period = "12m";
   form.elements.period.innerHTML = `<option value="12m">Last 12 months</option><option value="year">This year</option><option value="6m">Last 6 months</option>${years.map((y) => `<option>${y}</option>`).join("")}`;
@@ -110,7 +103,7 @@ function showStart(on) {
   if (page.contains("empty") === on) return;
   const change = () => {
     page.toggle("empty", on);
-    if (on && matchMedia("(hover: hover)").matches) $("handle").focus(); // would open the keyboard on phones
+    if (on && matchMedia("(hover: hover)").matches) $("handle").focus();
   };
   document.startViewTransition ? document.startViewTransition(change) : change();
 }
@@ -120,7 +113,6 @@ function setStatus(text, live = false) {
   $("status").classList.toggle("live", live);
 }
 
-/** Shows a message in place of the card, or the card again if there's no message. */
 function showMissing(message = "") {
   $("missing").querySelector("p").textContent = message;
   $("missing").parentElement.classList.toggle("missing", !!message);
@@ -139,7 +131,7 @@ async function load() {
   if (answer.error) {
     $("message").textContent = answer.error;
     if (data && data.source === site && data.user.toLowerCase() === user.toLowerCase()) {
-      options.period = loaded; // keep the card that's already showing
+      options.period = loaded;
       setStatus(answer.error);
     } else {
       data = null;
@@ -149,7 +141,7 @@ async function load() {
     }
     return draw();
   }
-  if (started) setUrl("pushState", location.href); // lets Back return to the start screen
+  if (started) setUrl("pushState", location.href);
   const isNew = data?.source !== answer.source || data.user !== answer.user;
   data = answer;
   if (isNew) track("open_card");
@@ -212,10 +204,10 @@ $("frame").addEventListener("click", (e) => {
 form.addEventListener("submit", (e) => e.preventDefault());
 form.addEventListener("input", (e) => {
   const { name, value, type } = e.target;
-  if (!name) return; // the hex field is handled on blur
+  if (!name) return;
   const before = options.period;
   options[name] = type === "range" ? Number(value) : value;
-  if (name === "period" && (Number(value) || Number(before))) load(); // past years are loaded separately
+  if (name === "period" && (Number(value) || Number(before))) load();
   else draw();
 });
 $("hex").addEventListener("change", (e) => {
@@ -246,7 +238,7 @@ const showTheme = () => press("pageTheme", (v) => v === document.documentElement
 $("pageTheme").addEventListener("click", (e) => {
   const button = e.target.closest("button");
   if (!button) return;
-  setTheme(button.value); // defined in index.html
+  setTheme(button.value);
   try { localStorage.theme = button.value; } catch {}
   showTheme();
 });
@@ -261,7 +253,6 @@ for (const button of COPIES) {
     try {
       await navigator.clipboard.writeText(text);
     } catch {
-      // The clipboard is blocked: select the text for a manual copy.
       $("code").textContent = text;
       getSelection().selectAllChildren($("code"));
       copied = document.execCommand("copy");
@@ -278,7 +269,6 @@ for (const button of COPIES) {
 
 let seen;
 try { seen = localStorage.cookies; } catch {}
-// Kartoffel wears his Christmas tree from December 1 through New Year's Day, every year, by the visitor's own clock.
 const today = new Date();
 $("cat").classList.toggle("xmas", today.getMonth() === 11 || (today.getMonth() === 0 && today.getDate() === 1));
 $("cookies").hidden = !!seen;
@@ -286,12 +276,10 @@ $("cookiesOk").addEventListener("click", () => {
   $("cookies").hidden = true;
   try { localStorage.cookies = "ok"; } catch {}
 });
-// Kartoffel kneads twice as fast while he's lifted, however that came about (mouse, keyboard or tap).
 $("cat").addEventListener("transitionrun", () => {
   const rate = $("cat").matches(":hover, :focus-visible, .hi") ? 2 : 1;
   for (const a of $("cat").firstElementChild.getAnimations()) if (a.animationName === "knead") a.updatePlaybackRate(rate);
 });
-// Touch screens can't hover: the first tap shows the bubble, the next one opens the link.
 $("cat").addEventListener("click", (e) => {
   if (matchMedia("(hover: hover)").matches || $("cat").classList.contains("hi")) return;
   e.preventDefault();

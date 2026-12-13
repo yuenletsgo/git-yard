@@ -1,5 +1,3 @@
-// Turns profile data and options into the card's HTML. Shared by the embed page and the live preview.
-
 export const USERNAME = { github: /^[a-z\d][a-z\d-]{0,38}$/i, gitlab: /^[a-z\d_][\w.-]{0,254}$/i };
 export const ICON = {
   github: `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .7a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2.23c-3.22.7-3.9-1.37-3.9-1.37-.53-1.34-1.29-1.7-1.29-1.7-1.05-.72.08-.7.08-.7 1.16.08 1.78 1.2 1.78 1.2 1.04 1.77 2.71 1.26 3.38.96.1-.75.4-1.26.74-1.55-2.57-.3-5.27-1.29-5.27-5.69 0-1.26.45-2.29 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.16 1.18A10.9 10.9 0 0 1 12 6.13a11 11 0 0 1 2.88.38c2.19-1.49 3.15-1.18 3.15-1.18.63 1.59.23 2.76.11 3.05.74.8 1.19 1.83 1.19 3.09 0 4.41-2.71 5.39-5.29 5.68.42.36.79 1.06.79 2.14v3.26c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .7Z"/></svg>`,
@@ -7,7 +5,6 @@ export const ICON = {
 };
 export const COLOR = "#2da44e";
 
-/** "#2da44e" → [lightness, chroma, hue] in OKLCH, using the standard sRGB → OKLab matrices. */
 export function toLch(hex) {
   const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
   const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b);
@@ -20,16 +17,12 @@ export function toLch(hex) {
 const lch = ([l, c, h], alpha) => `oklch(${+l.toFixed(4)} ${+c.toFixed(4)} ${c < 0.0005 ? 0 : +((h + 360) % 360).toFixed(2)}${alpha ? ` / ${alpha}` : ""})`;
 export const oklch = (hex, alpha) => lch(toLch(hex), alpha);
 
-/** Browsers that support this get OKLCH colors; the rest get the same colors as hex. */
 export const MODERN = "(color: light-dark(oklch(0 0 0), oklch(1 0 0)))";
 
-// [light, dark]
 const INK = { text: ["#1f2328", "#f0f3f6"], muted: ["#59636e", "#c0c6cd"], empty: ["#ebedf0", "#30363d"], line: ["#d0d7de", "#444c56"], bg: ["#ffffff", "#22272e"] };
 
-/** Color variables: hex first, then OKLCH where supported. */
 function colors({ theme, color }) {
   const list = (value) => Object.entries(INK).map(([name, pair]) => `--${name}: ${value(pair)};`).join(" ");
-  // How much of the chosen color each activity level gets; the rest is white.
   const share = [0.58, 0.72, 0.86, 1];
   const [l, c, h] = toLch(color);
   const pale = (part) => `#${[1, 3, 5].map((i) => Math.round(parseInt(color.slice(i, i + 2), 16) * part + 255 * (1 - part)).toString(16).padStart(2, "0")).join("")}`;
@@ -38,7 +31,6 @@ ${theme === "auto" ? `@media (prefers-color-scheme: dark) { .card { ${list((pair
 @supports ${MODERN} { .card { ${list((pair) => `light-dark(${oklch(pair[0])}, ${oklch(pair[1])})`)} --accent: ${oklch(color)}; --glow: ${oklch(color, 0.45)}; ${share.map((part, i) => `--l${i + 1}: ${lch([l * part + 1 - part, c * part, h])};`).join(" ")} } }`;
 }
 
-/** System fonts: [key, label, CSS]. */
 export const FONTS = [
   ["default", "Platform default", `-apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif`],
   ["sans", "Clean sans", "Arial, Helvetica, sans-serif"],
@@ -46,7 +38,6 @@ export const FONTS = [
   ["mono", "Developer mono", "ui-monospace, SFMono-Regular, Menlo, monospace"],
 ];
 
-/** Parts of the card: [key, label, shown by default]. */
 export const PARTS = [
   ["avatar", "Avatar", true],
   ["name", "Name", true],
@@ -67,17 +58,15 @@ export const PARTS = [
   ["background", "Background", true],
 ];
 
-/** Sliders: [key, label, default, min, max, step]. */
 export const SIZES = [
-  ["size", "Square size", 1, 1, 3, 0.1], // 1 = the whole period fits; larger scrolls sideways
-  ["radius", "Square radius", 2, 0, 5, 1], // in tenths of a square, so 5 is a circle
+  ["size", "Square size", 1, 1, 3, 0.1],
+  ["radius", "Square radius", 2, 0, 5, 1],
   ["card", "Card radius", 16, 0, 24, 1],
   ["text", "Text size", 12, 9, 16, 1],
 ];
 
 const defaultShow = PARTS.filter((p) => p[2]).map((p) => p[0]);
 
-/** URL parameters → options. Missing or invalid values use the default. */
 export function parseOptions(params) {
   const period = params.get("period") ?? "";
   const options = {
@@ -95,7 +84,6 @@ export function parseOptions(params) {
   return options;
 }
 
-/** Options → URL parameters, without the defaults. */
 export function toQuery(options) {
   const q = [];
   const show = PARTS.map((p) => p[0]).filter((k) => options.show.has(k));
@@ -109,15 +97,12 @@ export function toQuery(options) {
   return q.length ? `?${q.join("&")}` : "";
 }
 
-/** "https://github.com/someone/repo", "gitlab.com/someone", "@someone" or "someone" → { source, user }, or null.
- *  A bare name belongs to `site`. */
 export function parseTarget(text, site = "github") {
   const [, host, name] = text.match(/(github|gitlab)\.com\/(?:users\/)?@?([\w.-]+)/i) ?? [, site, text.trim().replace(/^@/, "")];
   const source = host.toLowerCase();
   return USERNAME[source].test(name) ? { source, user: name } : null;
 }
 
-/** The loaded days that belong to a period. Past years are already loaded on their own. */
 export function daysIn(days, period) {
   if (period === "6m") return days.slice(-182);
   if (period === "year") return days.filter((d) => d.date.slice(0, 4) === days.at(-1).date.slice(0, 4));
@@ -134,7 +119,6 @@ const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`)
 const short = new Intl.NumberFormat("en", { notation: "compact", maximumFractionDigits: 1 });
 const full = new Intl.NumberFormat("en");
 const plural = (n, one, many = `${one}s`) => (n === 1 ? one : many);
-// Created once because it's slow, and Cloudflare's free plan allows 10 ms of CPU time per request.
 const monthName = new Intl.DateTimeFormat("en", { month: "short", timeZone: "UTC" });
 const longDate = new Intl.DateTimeFormat("en", { month: "long", day: "numeric", year: "numeric", timeZone: "UTC" });
 
@@ -148,7 +132,6 @@ function calendar(days, options) {
     if (!weeks.length || row(d.date) === 0) weeks.push([]);
     weeks.at(-1).push(d);
   }
-  // Each month is named above its first full week, if there's room before the next name or the edge.
   const month = weeks.map((w) => w[0].date.slice(0, 7));
   const named = month.flatMap((m, i) => (m === month[i - 1] ? [] : [i]));
   const labels = named.filter((i, n) => (named[n + 1] ?? weeks.length) - i > 3);
@@ -162,7 +145,6 @@ function calendar(days, options) {
       .join("")}</div>`;
 
   const weekdays = Array.from({ length: 7 }, (_, r) => ["", "M", "", "W", "", "F", ""][(r + first) % 7]);
-  // Newest week first, laid out right to left, so a scrolling calendar starts at the newest.
   return `<div class="calendar${show.has("animate") ? " animated" : ""}" style="--weeks:${weeks.length}">${
     show.has("weekdays") ? `<div class="weekdays">${show.has("months") ? `<span class="month"></span>` : ""}${weekdays.map((d) => `<span>${d}</span>`).join("")}</div>` : ""
   }<div class="weeks" role="img" aria-label="Contribution calendar">${weeks.map(column).reverse().join("")}</div></div>`;
@@ -239,7 +221,6 @@ ${colors(options)}
 .card .stats b, .card footer b { font-size: 1.2em; line-height: 1.2; letter-spacing: -.02em; }
 .card i { display: block; width: var(--cell); height: var(--cell); border-radius: var(--round); background: var(--empty); flex: none; }
 ${[1, 2, 3, 4].map((l) => `.card i[data-l="${l}"] { background: var(--l${l}); }`).join("\n")}
-/* --pitch is one square plus its gap. */
 .card .calendar {
   --side: ${show.has("weekdays") ? "calc(var(--size) * .78 + 6px)" : "0px"};
   --pitch: calc(min(24px, (100cqi - var(--side)) / var(--weeks)) * ${size});
@@ -253,7 +234,7 @@ ${[1, 2, 3, 4].map((l) => `.card i[data-l="${l}"] { background: var(--l${l}); }`
   flex: 1; min-width: 0; max-width: calc(var(--weeks) * var(--pitch) - var(--gap)); display: flex; flex-direction: row-reverse; gap: var(--gap);
   height: calc(7 * var(--cell) + 6 * var(--gap)${show.has("months") ? " + var(--month)" : ""}); ${size > 1 ? "overflow: auto hidden; scrollbar-width: none;" : ""}
 }
-@container (max-width: ${Math.round((options.text * 30) / size)}px) { .card .extra { visibility: hidden; } } /* narrow cards name every other month */
+@container (max-width: ${Math.round((options.text * 30) / size)}px) { .card .extra { visibility: hidden; } }
 .card .week { width: var(--cell); }
 .card footer { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 1.2em; margin-top: 9px; }
 .card .legend { --cell: 9px; display: flex; align-items: center; gap: 3px; margin-left: auto; font-size: .85em; }
@@ -266,8 +247,6 @@ ${[1, 2, 3, 4].map((l) => `.card i[data-l="${l}"] { background: var(--l${l}); }`
 </style>${error ? `<p class="muted" style="margin:0">${esc(error)}</p>` : body(data, days, options)}`;
 }
 
-/** The page an iframe loads. Only the card sets a color scheme: if the page did, browsers could paint a solid background
- *  behind the card's round corners. */
 export function renderPage(data, options, error) {
   return `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(error ?? `${data.name || data.user}'s contributions`)}</title>

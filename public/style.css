@@ -1,4 +1,3 @@
-/* Hex first, then the same colors in OKLCH for browsers that support it. app.js sets the --user colors. */
 :root {
   --ground: #ffffff; --panel: #ffffff; --bar: #ffffffeb; --soft: #f6f8fa;
   --well: #f0f2f4; --stage: #f5f6f7; --line: #d8dee4; --rule: #e6e9ec;
@@ -45,7 +44,6 @@ a { color: inherit; text-decoration: none; }
 button, input, select { font: inherit; color: inherit; background: none; border: 0; }
 button { cursor: pointer; }
 button:disabled { cursor: default; opacity: .5; }
-/* Feedback: the inset shadow darkens a button without touching its text. Hover is for mice only, it would stick on touch screens. */
 button { transition: box-shadow .15s, background-color .15s, color .15s, transform .1s; }
 button:active:not(:disabled) { transform: scale(.96); }
 @media (hover: hover) {
@@ -62,7 +60,6 @@ svg[fill] { fill: currentColor; stroke: none; }
 
 body::before { content: ""; position: fixed; z-index: -2; inset: 0; background: var(--user-color); opacity: .1; pointer-events: none; }
 
-/* Background garden. app.js draws the tiles. */
 .garden { --time: 14s; --peak: .27; position: fixed; z-index: -1; inset: 0; opacity: .75; pointer-events: none; }
 .empty .garden { --time: 7s; --peak: .42; opacity: 1; -webkit-mask: radial-gradient(ellipse 420px 260px at 50% 50%, transparent 55%, black 130%); mask: radial-gradient(ellipse 420px 260px at 50% 50%, transparent 55%, black 130%); }
 .garden i { position: absolute; inset: 0; background: var(--user-color); -webkit-mask: var(--tile); mask: var(--tile); opacity: .06; }
@@ -152,7 +149,6 @@ main { padding: var(--top) max(24px, 50% - var(--page) / 2) 48px; }
 .reset-button { padding: 3px 0; color: var(--user-color); font-size: 12px; }
 fieldset { padding: 14px 16px; }
 fieldset + fieldset { border-top: 1px solid var(--rule); }
-/* Floated so it doesn't overlap the fieldset's border. */
 legend { float: left; width: 100%; margin-bottom: 9px; color: var(--muted); font-size: 12px; font-weight: 650; text-transform: uppercase; letter-spacing: .02em; }
 legend + * { clear: both; }
 .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
@@ -195,7 +191,6 @@ input[type=color]::-moz-color-swatch { border: 0; }
 .range-row input { width: 100%; accent-color: var(--user-color); }
 .range-row output { font: 12px var(--mono); text-align: right; }
 
-/* Cookie banner. The link keeps still while the picture inside it moves, so hovering never flickers. */
 .cookies {
   position: fixed; z-index: 30; left: 36px; bottom: 32px; width: 476px; max-width: calc(100% - 24px); padding: 12px 14px 12px 114px; display: flex; align-items: center; gap: 16px;
   border: 1px solid var(--line); border-radius: 13px; background: var(--panel); box-shadow: 0 4px 16px var(--shadow); font-size: 12px; line-height: 1.4;
@@ -207,7 +202,6 @@ input[type=color]::-moz-color-swatch { border: 0; }
 .cookies p b { display: block; margin-bottom: 1px; color: var(--text); font-size: 13px; font-weight: 600; }
 .cookies button { height: 32px; padding: 0 14px; border-radius: 6px; font-weight: 600; }
 .cat { position: absolute; inset: 0 auto 0 17px; width: 80px; border-radius: 10px; }
-/* His picture is a strip of 22 frames, played forward and back. Keep the width a multiple of 9 so each frame lands on whole pixels. */
 .cat i {
   position: absolute; left: 0; bottom: 16px; width: 72px; aspect-ratio: 9 / 11; box-sizing: content-box; background: url(/kartoffel.webp) 0 0 / 100% 2200% padding-box; animation: knead .88s steps(22, jump-none) infinite alternate; border: 4px solid #ffffff66; border-radius: 10px;
   transform: rotate(-12.5deg); transform-origin: 50% 50%; transition: transform .45s cubic-bezier(.34, 1.7, .64, 1);
@@ -221,7 +215,6 @@ input[type=color]::-moz-color-swatch { border: 0; }
 }
 .bubble :is(b, u) { display: block; }
 .bubble u { margin-top: 4px; text-underline-offset: 2px; }
-/* Fills the gap to the picture, so the mouse can move onto the bubble, which is part of the link. */
 .bubble::before { content: ""; position: absolute; inset: 0 100% -30px -30px; }
 .bubble::after {
   --tail: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 20'%3E%3Cpath d='M9 0c0 8-3 14-8 16.8-1 .6-.8 1.8.4 2C10 20.600 19 19.500 26 15V0Z'/%3E%3C/svg%3E");
@@ -233,7 +226,6 @@ input[type=color]::-moz-color-swatch { border: 0; }
   .workspace { grid-template-columns: minmax(0, 1fr); }
   .preview-panel { position: static; }
 }
-/* Text fields are 16px because iPhones zoom in on anything smaller. */
 @media (max-width: 560px) {
   .topbar { padding: 0 16px; }
   .cookies { --cat: 90px; left: 12px; right: 12px; bottom: 14px; width: auto; max-width: 450px; margin: 0 auto; padding: 12px 12px 12px calc(var(--cat) + 35px); gap: 10px; }

@@ -1,4 +1,3 @@
-// Sends the card's height to the surrounding page, using the iframe-resizer protocol.
 const PREFIX = "[iFrameSizer]";
 const card = document.querySelector(".card");
 let id;
